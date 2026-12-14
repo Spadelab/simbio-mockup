@@ -785,8 +785,8 @@ td select{padding:3px 6px;font-size:14.6px}
                 <div class="info"><b>Evento de monitoreo:</b> UR + fecha + indicador + valor + unidad + método + fuente/responsable. La unidad de monitoreo es temporal y puede repetirse a lo largo de la vida de la UR.</div>
                 <div class="summary">
                   <div class="metric"><strong data-count="ev">3</strong><span>Eventos registrados</span></div>
-                  <div class="metric"><strong>2026-08</strong><span>Última medición</span></div>
-                  <div class="metric"><strong>78%</strong><span>Supervivencia</span></div>
+                  <div class="metric"><strong id="trkLast">2026-08</strong><span>Última medición</span></div>
+                  <div class="metric"><strong id="trkSurv">78%</strong><span>Supervivencia</span></div>
                   <div class="metric"><strong>Vigente</strong><span>Seguimiento</span></div>
                 </div>
                 <table>
@@ -901,7 +901,12 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.dim').forEach(x=>x.classList.remove('active'));document.getElementById(t.dataset.tab).classList.add('active');
 }));
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',2400)}
-function refreshCounts(){const a=activityRows.rows.length,e=evRows.rows.length;document.querySelectorAll('[data-count=act]').forEach(x=>x.textContent=a);document.querySelectorAll('[data-count=ev]').forEach(x=>x.textContent=e)}
+function refreshCounts(){const a=activityRows.rows.length,e=evRows.rows.length;document.querySelectorAll('[data-count=act]').forEach(x=>x.textContent=a);document.querySelectorAll('[data-count=ev]').forEach(x=>x.textContent=e);
+  // Métricas de seguimiento desde la tabla de eventos (fila más reciente por fecha; ante empate, la agregada último, que va arriba)
+  const rows=[...evRows.rows].map(r=>({f:r.cells[0].textContent,ind:r.cells[1].textContent,v:r.cells[2].textContent}));
+  const last=(xs)=>xs.reduce((a,x)=>!a||x.f>a.f?x:a,null);
+  const l=last(rows),s=last(rows.filter(x=>x.ind==='Supervivencia de plantación'));
+  trkLast.textContent=l?l.f.slice(0,7):'—';trkSurv.textContent=s?s.v+'%':'—'}
 function addActivity(){
   const ha=parseFloat(actHa.value);if(!(ha>0)){toast('Indique la superficie de aplicación');return}
   if(ha>urHa()+0.05){toast('La superficie de aplicación ('+fmtHa(ha)+' ha) supera la superficie de la UR ('+fmtHa(urHa())+' ha)');return}
@@ -957,7 +962,7 @@ function validate(){
 // ponytail: asociación label↔control automática para accesibilidad
 document.querySelectorAll('.field > label:not(.check)').forEach((l,i)=>{const c=l.parentElement.querySelector('input,select,textarea');if(c&&!l.htmlFor){if(!c.id)c.id='f'+i;l.htmlFor=c.id}});
 document.querySelectorAll('table button').forEach(b=>{if(!b.getAttribute('aria-label')){const r=b.closest('tr');if(r&&r.cells[0])b.setAttribute('aria-label',b.textContent.trim()+' · '+r.cells[0].textContent.trim().slice(0,60))}});
-alcToggle();otroToggle();showStep(0);
+alcToggle();otroToggle();refreshCounts();showStep(0);
 setLevel(1);
 
 /* ---- Mapa (Leaflet + teselas públicas) ---- */
