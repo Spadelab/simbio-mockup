@@ -1,2 +1,7 @@
 # Local Netlify folder
 .netlify
+
+# Material interno (no publicar: Netlify publica la raíz)
+Observaciones/
+capturas/
+REVISION_OBSERVACIONES.md

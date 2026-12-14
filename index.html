@@ -355,7 +355,7 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="field"><label>Subcuenca DGA ⚙</label><select id="dgaS" onchange="dgaSync(2)"></select></div>
               <div class="field"><label>Subsubcuenca DGA ⚙</label><select id="dgaSS"></select></div>
               <div class="field"><label>Nombre del predio <span class="opt">si aplica</span></label><input placeholder="Ej.: Fundo El Caracol"></div>
-              <div class="field"><label>Rol de avalúo (SII) <span class="opt">si aplica</span></label><input placeholder="Ej.: 2301-45" pattern="[0-9]+-[0-9]+"><div class="help">Una UR puede abarcar más de un predio: separe los roles con coma.</div></div>
+              <div class="field"><label>Rol de avalúo (SII) <span class="opt">si aplica</span></label><input placeholder="Ej.: 2301-45, 2301-46" pattern="[0-9]+-[0-9]+(, *[0-9]+-[0-9]+)*"><div class="help">Una UR puede abarcar más de un predio: separe los roles con coma.</div></div>
               <div class="field"><label>Estado de la UR <span class="req">*</span></label><select><option>Planificada</option><option selected>En ejecución</option><option>Finalizada</option><option>Suspendida</option></select></div>
               <div class="field"><label>Última actualización de los datos <span class="opt">opcional</span></label><input type="date" value="2026-08-14"></div>
               <div class="field"><label>Vigencia de la información <span class="req">*</span></label><select><option selected>Vigente</option><option>Por revisar</option><option>Desactualizada</option></select><div class="help">Vigencia ≠ actualización: un dato puede haberse actualizado y no seguir vigente.</div></div>
