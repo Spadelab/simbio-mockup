@@ -174,6 +174,9 @@ td select{padding:3px 6px;font-size:14.6px}
 #v-resumen details{margin-top:12px;font-size:14px}#v-resumen summary{cursor:pointer;color:var(--primary)}
 #v-resumen table{font-size:14px}#v-resumen td.n,#v-resumen th.n{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}.scroll table{white-space:nowrap}
+#evRows td:first-child{white-space:nowrap}
+.grid>*{min-width:0}@media(max-width:640px){.grid>.field table{display:block;overflow-x:auto}}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .empty{color:var(--ink2);font-size:14px;padding:10px 0}
 @media(max-width:900px){.tri,.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpis .lead{grid-column:1/-1}}
 
@@ -339,7 +342,7 @@ td select{padding:3px 6px;font-size:14.6px}
         <div class="card">
           <div class="card-head"><div><h2>1. Identificación de la iniciativa</h2><p>Información del proyecto, programa o intervención.</p></div><span class="badge">Entidad: Iniciativa</span></div>
           <div class="card-body">
-            <div class="info" style="border-left-color:#f0ad4e"><b>Datos autodeclarados:</b> la información de esta ficha es declarada por el responsable de la iniciativa. SIMBIO no la verifica de forma independiente y la publica con la leyenda «Información autodeclarada, no validada por el MMA». Solo los campos calculados por geoproceso (⚙) provienen de capas oficiales.</div>
+            <div class="info" style="border-left-color:#f0ad4e"><b>Datos autodeclarados:</b> lo que usted ingresa parte como «Autodeclarado». Cuando un editor temático y un administrador aceptan la ficha, se publica como «Validado técnicamente»; esa revisión no incluye visita a terreno. Solo pasa a «Verificado en terreno» si un organismo competente lo constata en el sitio. Todo dato que aún no ha sido validado se muestra con la leyenda «Información autodeclarada, no validada por el MMA». Solo los campos calculados por geoproceso (⚙) provienen de capas oficiales.</div>
             <div class="info"><b>Diseño conceptual:</b> la Iniciativa es el nivel superior de gestión. La información ecológica y espacial del proyecto se registra en una o más Unidades de Restauración (UR).</div>
             <div class="grid">
               <div class="field"><label>Nombre resumido <span class="req">*</span></label><input id="nombre" value="Restauración Bosque Cerro Caracol"><div class="help">Nombre corto, para listados y mapas.</div></div>
@@ -403,7 +406,7 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="field"><label>Comuna ⚙</label><select disabled><option>Concepción</option></select></div>
             </div>
             <div class="help" style="margin-top:10px">El nombre del predio y el rol de avalúo (SII) se registran en cada Unidad de Restauración (paso 2), porque una UR puede abarcar más de un predio.</div>
-            <div class="info" style="margin-top:16px;margin-bottom:0">Al crear la UR, el sistema puede sugerir automáticamente región, comuna, cuenca, ecosistema y otras capas territoriales mediante cruces espaciales. La asociación definitiva debe ser validada por el responsable.</div>
+            <div class="info" style="margin-top:16px;margin-bottom:0">Al crear la UR, el sistema puede sugerir automáticamente región, comuna, cuenca, ecosistema y otras capas territoriales mediante cruces espaciales. La asociación definitiva debe ser confirmada por el responsable.</div>
           </div>
         </div>
       </section>
@@ -411,7 +414,7 @@ td select{padding:3px 6px;font-size:14.6px}
       <!-- STEP 2 -->
       <section class="page hidden" id="page2">
         <div class="card">
-          <div class="card-head"><div><h2>2. Unidades de Restauración (UR)</h2><p>La UR es la unidad espacial mínima del registro.</p></div><span class="badge">1 UR creada</span></div>
+          <div class="card-head"><div><h2>2. Unidades de Restauración (UR)</h2><p>La UR es la unidad espacial mínima del registro.</p></div><span class="badge" id="urN">1 UR creada</span></div>
           <div class="card-body">
             <div class="info"><b>Regla conceptual:</b> una UR corresponde a un polígono homogéneo. Si cambia el ecosistema, causa de degradación, estrategia de intervención o año de inicio, corresponde crear otra UR.</div>
             <div class="mapbox" id="mapbox">
@@ -419,20 +422,24 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="map-footer" id="mapFooter">Capa base: Esri World Imagery · OpenStreetMap · Polígono de ejemplo en el cerro Caracol, Concepción</div>
             </div>
             <div class="maptools">
-              <button class="btn primary" id="drawBtn" onclick="startDraw()">＋ Dibujar polígono</button>
+              <button class="btn primary" id="drawNew" onclick="startDraw(true)">＋ Dibujar nueva UR</button>
+              <button class="btn" id="drawBtn" onclick="startDraw(false)">✎ Redibujar UR-001</button>
               <button class="btn" title="Formatos permitidos: GeoJSON (.geojson, .json), KML (.kml) y Shapefile (.zip con .shp, .shx, .dbf y .prj)" onclick="document.getElementById('geoFile').click()">⇧ Importar desde archivo <span class="tip" aria-hidden="true">ⓘ</span></button><input type="file" id="geoFile" accept=".geojson,.json,.kml,.zip,.shp" style="display:none" onchange="importGeo(this)">
               <button class="btn" onclick="calcArea(true)">▣ Calcular superficie</button>
             </div>
             <div class="help" style="margin-bottom:6px">⚙ Los cruces territoriales (región, comuna, cuenca, ecosistema y capas oficiales) se calculan automáticamente una vez que el polígono es válido.</div>
-            <div class="help">Formatos permitidos para importar: <b>GeoJSON</b>, <b>KML</b> y <b>Shapefile</b> (.zip con .shp, .shx, .dbf y .prj, en WGS84). Se carga el primer polígono del archivo.</div>
+            <div class="help">Formatos permitidos para importar: <b>GeoJSON</b>, <b>KML</b> y <b>Shapefile</b> (.zip con .shp, .shx, .dbf y .prj, en WGS84). Puede traer varios polígonos: <b>cada uno crea una UR</b>, y un multipolígono queda como una sola UR.</div>
+            <div class="subsection-title">Unidades de esta iniciativa</div>
+            <div class="scroll" style="max-height:320px;overflow-y:auto"><table id="urTbl"><thead><tr><th>UR</th><th>Nombre</th><th>Superficie (ha)</th><th>Polígono</th><th></th></tr></thead><tbody id="urRows"></tbody></table></div>
+            <div class="help" id="urTot" style="margin-top:8px"></div>
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><div><h2>Validación espacial del polígono</h2><p>Se revisa al dibujar o importar, antes de calcular ningún cruce territorial.</p></div><span class="badge" id="geoBadge">Válido</span></div>
+          <div class="card-head"><div><h2>Validación espacial · <span data-urid>UR-001</span></h2><p>Se revisa al dibujar o importar, antes de calcular ningún cruce territorial.</p></div><span class="badge" id="geoBadge">Válido</span></div>
           <div class="card-body"><div id="geoChecks"></div></div>
         </div>
         <div class="card">
-          <div class="card-head"><div><h2>UR-001 · Bosque esclerófilo costero</h2><p>Polígono homogéneo de intervención.</p></div><div><span class="badge">En edición</span> <button class="btn" onclick="toast('Se abriría la edición de la UR')">Editar</button></div></div>
+          <div class="card-head"><div><h2><span data-urid>UR-001</span> · <span data-urname>Bosque esclerófilo costero</span></h2><p>Polígono homogéneo de intervención.</p></div><div><span class="badge">En edición</span></div></div>
           <div class="card-body">
             <div class="summary">
               <div class="metric"><strong data-ha="short">42,6 ha</strong><span>Superficie derivada</span></div>
@@ -440,12 +447,14 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="metric"><strong data-uryear>2025</strong><span>Año de inicio</span></div>
               <div class="metric"><strong>Vigente</strong><span>Vigencia</span></div>
             </div>
+            <div class="help" style="margin-bottom:10px">En esta maqueta cada UR tiene su propio polígono, nombre, actividades y eventos; los demás campos son un ejemplo común. En la plataforma, cada UR se caracteriza por separado.</div>
             <div class="help" style="margin-bottom:10px">Los campos marcados con ⚙ se calculan automáticamente desde el polígono (<span class="badge gray">Autocompletado por geoproceso</span>).</div>
             <div class="grid three">
-              <div class="field"><label>ID UR</label><input value="UR-001" disabled></div>
+              <div class="field"><label>ID UR</label><input value="UR-001" data-urid disabled></div>
+              <div class="field"><label>Nombre de la UR <span class="req">*</span></label><input id="urNom" maxlength="60" oninput="cur.n=urNom.value;paint()"></div>
               <div class="field"><label>Superficie (ha) ⚙</label><input value="42,6" data-ha disabled></div>
               <div class="field"><label>Año de inicio</label><input value="2025" type="number" data-uryear disabled><div class="help">Se registra en la Dimensión 1.</div></div>
-              <div class="field"><label>Ecosistema ⚙ <span class="opt">sugerido, editable</span></label><select id="urEco" onchange="ecoSync()"><option data-tipo="Terrestre">Bosque caducifolio costero</option><option selected data-tipo="Terrestre">Bosque esclerófilo costero</option><option data-tipo="Terrestre">Matorral arborescente esclerófilo</option><option data-tipo="Humedal">Humedal costero</option><option data-tipo="Marino">Ecosistema marino costero</option><option data-tipo="Terrestre">Otro piso de vegetación…</option></select><div class="help">Clasificación oficial según el módulo SIMBIO correspondiente (Ecosistemas Terrestres de Chile, Ecosistemas Marinos o Humedales). Sugerido por cruce espacial; el responsable valida. Este valor alimenta la Dimensión 1.</div></div>
+              <div class="field"><label>Ecosistema ⚙ <span class="opt">sugerido, editable</span></label><select id="urEco" onchange="ecoSync()"><option data-tipo="Terrestre">Bosque caducifolio costero</option><option selected data-tipo="Terrestre">Bosque esclerófilo costero</option><option data-tipo="Terrestre">Matorral arborescente esclerófilo</option><option data-tipo="Humedal">Humedal costero</option><option data-tipo="Marino">Ecosistema marino costero</option><option data-tipo="Terrestre">Otro piso de vegetación…</option></select><div class="help">Clasificación oficial según el módulo SIMBIO correspondiente (Ecosistemas Terrestres de Chile, Ecosistemas Marinos o Humedales). Sugerido por cruce espacial; el responsable confirma. Este valor alimenta la Dimensión 1.</div></div>
               <div class="field"><label>Región ⚙</label><select disabled><option>Biobío</option></select></div>
               <div class="field"><label>Comuna ⚙</label><select disabled><option>Concepción</option></select></div>
               <div class="field"><label>Cuenca DGA ⚙ <span class="opt">sugerido, editable</span></label><select id="dgaC" onchange="dgaSync(1)"></select><div class="help">Listados normalizados por código DGA (ejemplos); fuente oficial: Dirección General de Aguas.</div></div>
@@ -464,7 +473,7 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="field"><label>Designaciones territoriales ⚙</label><input value="Sin superposición" disabled></div>
             </div>
             <div class="help" style="margin-top:8px">Calculados automáticamente desde el polígono; no se ingresan a mano. Se verifica además que la UR no se solape con UR de otros titulares.</div>
-            <div style="margin-top:15px"><button class="btn primary" onclick="toast('Demo: se abriría el formulario de una nueva UR (UR-002)')">＋ Agregar otra Unidad de Restauración</button></div>
+            <div style="margin-top:15px"><button class="btn primary" onclick="document.getElementById('mapbox').scrollIntoView({block:'center'});startDraw(true)">＋ Agregar otra Unidad de Restauración</button></div>
           </div>
         </div>
       </section>
@@ -507,7 +516,7 @@ td select{padding:3px 6px;font-size:14.6px}
                   <div class="field">
                     <label>Ecosistema de SIMBIO ⚙ <span class="req">*</span></label>
                     <input data-eco value="Bosque esclerófilo costero" disabled>
-                    <div class="help">Vinculado a los módulos existentes de Ecosistemas, Ecosistemas Marinos o Humedales. Se toma del ecosistema validado en la UR (paso 2).</div>
+                    <div class="help">Vinculado a los módulos existentes de Ecosistemas, Ecosistemas Marinos o Humedales. Se toma del ecosistema confirmado en la UR (paso 2).</div>
                   </div>
                   <div class="field">
                     <label>Tipo de ecosistema ⚙</label>
@@ -863,9 +872,10 @@ td select{padding:3px 6px;font-size:14.6px}
           <div class="card-body">
             <div class="grid three">
               <div class="field"><label>ID evento ⚙</label><input value="(se genera al guardar)" disabled></div>
-              <div class="field"><label>Unidad de Restauración <span class="req">*</span></label><select><option>UR-001 · Bosque esclerófilo costero</option></select></div>
-              <div class="field" id="fMedBox"><label>Fecha de medición <span class="req">*</span></label><input id="fMed" type="date" value="2026-10-06" onchange="validate()"><div class="errmsg" id="fMedErr">Debe ser igual o posterior al inicio de la UR y no superar la fecha actual.</div></div>
-              <div class="field"><label>Indicador <span class="req">*</span></label><select id="evInd" onchange="indSync()"><option data-u="%" data-max="100">Supervivencia de plantación</option><option data-u="%" data-max="100">Cobertura vegetal</option><option data-u="Nº de taxones">Riqueza de especies nativas</option><option data-u="ha">Superficie bajo restauración</option><option data-u="ha">Superficie con control efectivo de invasoras</option><option data-u="%" data-max="100">Proporción de material vegetal con procedencia trazable</option><option data-u="%" data-max="100">UR con monitoreo vigente</option><option data-u="Por definir">Otros indicadores (sociales, económicos, de gobernanza, de género y culturales)</option></select></div>
+              <div class="field"><label>Unidad de Restauración <span class="req">*</span></label><select id="evUr" onchange="selUR(evUr.value)"></select></div>
+              <div class="field"><label>Tipo de medición <span class="req">*</span></label><select id="evTipo" onchange="indSync()"><option>Seguimiento</option><option>Línea base</option></select><div class="help">La línea base describe el estado inicial y puede ser anterior al inicio de la intervención. Cada UR necesita al menos una para publicarse.</div></div>
+              <div class="field" id="fMedBox"><label>Fecha de medición <span class="req">*</span></label><input id="fMed" type="date" value="2026-10-06" onchange="validate()"><div class="errmsg" id="fMedErr"></div></div>
+              <div class="field"><label>Indicador <span class="req">*</span></label><select id="evInd" onchange="indSync()"><option data-nb data-u="%" data-max="100">Supervivencia de plantación</option><option data-u="%" data-max="100">Cobertura vegetal</option><option data-u="Nº de taxones">Riqueza de especies nativas</option><option data-nb data-u="ha">Superficie bajo restauración</option><option data-nb data-u="ha">Superficie con control efectivo de invasoras</option><option data-nb data-u="%" data-max="100">Proporción de material vegetal con procedencia trazable</option><option data-nb data-u="%" data-max="100">UR con monitoreo vigente</option><option data-u="Por definir">Otros indicadores (sociales, económicos, de gobernanza, de género y culturales)</option></select></div>
               <div class="field"><label>Valor <span class="req">*</span></label><input id="evVal" value="82" type="number" min="0" max="100"><div class="help" id="evRange">Rango válido: 0–100.</div></div>
               <div class="field"><label>Unidad ⚙</label><input id="evUnit" value="%" disabled><div class="help">Unidad asociada al indicador.</div></div>
               <div class="field"><label>Método <span class="req">*</span></label><select id="evMet"><option>Muestreo de parcelas</option><option>Calculado desde el polígono</option><option>Transectos</option><option>Teledetección</option><option>Inventario</option><option>Otro</option></select></div>
@@ -885,16 +895,19 @@ td select{padding:3px 6px;font-size:14.6px}
                   <div class="metric"><strong data-count="ev">3</strong><span>Eventos registrados</span></div>
                   <div class="metric"><strong id="trkLast">2026-08</strong><span>Última medición</span></div>
                   <div class="metric"><strong id="trkSurv">78%</strong><span>Supervivencia</span></div>
-                  <div class="metric"><strong>Vigente</strong><span>Seguimiento</span></div>
+                  <div class="metric"><strong id="trkVig">Vigente</strong><span>Seguimiento</span></div>
                 </div>
                 <table>
-                  <thead><tr><th>Fecha</th><th>Indicador</th><th>Valor</th><th>Unidad</th><th>Método</th><th>Fuente / responsable</th><th></th></tr></thead>
+                  <thead><tr><th>Fecha</th><th>Tipo</th><th>Indicador</th><th>Valor</th><th>Unidad</th><th>Método</th><th>Fuente / responsable</th><th></th></tr></thead>
                   <tbody id="evRows">
-                    <tr><td>2026-08-14</td><td>Supervivencia de plantación</td><td><b>78</b></td><td>%</td><td>Muestreo de parcelas</td><td>Equipo de monitoreo</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
-                    <tr><td>2026-08-14</td><td>Cobertura vegetal</td><td><b>64</b></td><td>%</td><td>Transectos</td><td>Equipo de monitoreo</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
-                    <tr><td>2026-05-10</td><td>Superficie bajo restauración</td><td><b data-ha>42,6</b></td><td>ha</td><td>Calculado desde el polígono</td><td>Plataforma (derivado)</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
+                    <tr><td>2026-08-14</td><td>Seguimiento</td><td>Supervivencia de plantación</td><td><b>78</b></td><td>%</td><td>Muestreo de parcelas</td><td>Equipo de monitoreo</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
+                    <tr><td>2026-08-14</td><td>Seguimiento</td><td>Cobertura vegetal</td><td><b>64</b></td><td>%</td><td>Transectos</td><td>Equipo de monitoreo</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
+                    <tr><td>2026-05-10</td><td>Seguimiento</td><td>Superficie bajo restauración</td><td><b>42,6</b></td><td>ha</td><td>Calculado desde el polígono</td><td>Plataforma (derivado)</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
+                    <tr><td>2024-11-20</td><td>Línea base</td><td>Cobertura vegetal</td><td><b>41</b></td><td>%</td><td>Transectos</td><td>Equipo de monitoreo</td><td><button class="btn" onclick="toast('Evento abierto')">Ver</button></td></tr>
                   </tbody>
                 </table>
+                <div class="subsection-title" style="margin-top:18px">Avance respecto de la línea base</div>
+                <table><thead><tr><th>Indicador</th><th>Línea base</th><th>Última medición</th><th>Cambio</th></tr></thead><tbody id="cmpRows"></tbody></table>
               </div>
 
               <div class="category-card">
@@ -931,30 +944,30 @@ td select{padding:3px 6px;font-size:14.6px}
       <!-- STEP 5 -->
       <section class="page hidden" id="page5">
         <div class="card">
-          <div class="card-head"><div><h2>5. Revisar y enviar</h2><p>Validación previa a la publicación institucional.</p></div><span class="badge">Listo para validación</span></div>
+          <div class="card-head"><div><h2>5. Revisar y enviar</h2><p>Última comprobación antes de enviar la ficha a validación.</p></div><span class="badge" id="listo">Listo para validación</span></div>
           <div class="card-body">
             <div class="summary">
               <div class="metric"><strong>92%</strong><span>Completitud</span></div>
-              <div class="metric"><strong>1</strong><span>UR</span></div>
-              <div class="metric"><strong data-count="act">3</strong><span>Actividades</span></div>
-              <div class="metric"><strong data-count="ev">3</strong><span>Eventos</span></div>
+              <div class="metric"><strong id="urN5">1</strong><span>UR</span></div>
+              <div class="metric"><strong data-count="actT">3</strong><span>Actividades</span></div>
+              <div class="metric"><strong data-count="evT">3</strong><span>Eventos</span></div>
             </div>
-            <div class="info" style="border-left-color:#f0ad4e">Al enviar, declaro que la información es veraz. Se publicará como <b>autodeclarada</b>, sin verificación independiente por parte del MMA.</div>
+            <div class="info" style="border-left-color:#f0ad4e">Al enviar, declaro que la información es veraz. Queda como <b>autodeclarada</b> hasta que la revisión la acepte; entonces se publica como <b>validada técnicamente</b>. La revisión no incluye verificación en terreno.</div>
             <div class="review">✓ Identificación de iniciativa completa.</div>
             <div class="review" id="revGeo">✓ Polígono de UR definido y superficie calculada.</div>
-            <div class="review">✓ Ecosistema de referencia, estrategia y causa de degradación definidos.</div>
-            <div class="review">✓ Actividades con superficie de aplicación asociada.</div>
+            <div class="review" id="revCar"></div>
+            <div class="review" id="revBase"></div>
             <div class="review">✓ Evento de monitoreo con indicador, valor, unidad, método y fuente.</div>
             <div class="review">✓ Coherencia temporal: fechas de término y de medición consistentes con el inicio.</div>
             <div class="review">✓ Sin solape con UR de otros titulares (verificación simulada).</div>
             <div class="review">✓ Campos de Nivel 1 completos; Nivel 2 facultativo.</div>
             <div class="review warn">! Campos opcionales pendientes (Nivel 2): estado objetivo, condiciones físicas, equipo humano mínimo.</div>
             <div class="subsection-title">Verificación final de la ubicación</div>
-            <div class="help" style="margin-bottom:8px">Segunda revisión del componente territorial: confirme que el polígono quedó en el sitio correcto (descarta errores de digitalización o de carga).</div>
+            <div class="help" style="margin-bottom:8px">Segunda revisión del componente territorial: confirme que cada polígono quedó en el sitio correcto (descarta errores de digitalización o de carga).</div>
             <div class="mapbox" style="height:280px"><div id="map2" style="height:100%"></div></div>
-            <div class="review" id="locSummary" style="margin-bottom:10px"></div>
-            <label class="check" style="margin-bottom:16px"><input type="checkbox" id="locOk"> Confirmo que la ubicación mostrada es correcta y corresponde al sitio de intervención.</label>
-            <div class="info" style="margin-top:16px"><b>Flujo propuesto:</b> Guardar borrador → enviar a validación → revisión técnica/institucional → publicación. La validación se mantiene como parte del flujo y no como un campo de la ficha. Roles: quien sube datos → editor/administrador temático → administrador.</div>
+            <div class="review" id="locSummary" style="margin-bottom:10px;max-height:180px;overflow-y:auto"></div>
+            <label class="check" style="margin-bottom:16px"><input type="checkbox" id="locOk"> Confirmo que la ubicación mostrada es correcta y corresponde a los sitios de intervención.</label>
+            <div class="info" style="margin-top:16px"><b>Flujo propuesto:</b> Guardar borrador → enviar a validación → revisión técnica/institucional → publicación. El nivel de validación lo asigna el sistema según la etapa alcanzada; no es un campo que se declare en la ficha. Roles: quien sube datos → editor/administrador temático → administrador.</div>
             <label class="check" style="margin-bottom:12px"><input type="checkbox" id="agree"> Declaro que la información ingresada cuenta con respaldo y autorización para su registro.</label>
             <button class="btn secondary" onclick="submitDemo()">Enviar a validación institucional</button>
           </div>
@@ -991,9 +1004,9 @@ function showStep(n){
   document.getElementById('lvline').style.display=current===0?'none':'block';
   window.scrollTo({top:0,behavior:'smooth'});
   if(current===5)initMap2();
-  if(current===2&&map)setTimeout(()=>{map.invalidateSize();map.fitBounds(ur.getBounds().pad(.6))},60);
+  if(current===2&&map)setTimeout(()=>{map.invalidateSize();fitUR([cur])},60);
 }
-function changeStep(d){ if(current===5 && d>0){submitDemo();return;} if(current===2 && d>0 && window.geoErr){toast('Corrija los errores del polígono antes de continuar');return} showStep(current+d); }
+function changeStep(d){ if(current===5 && d>0){submitDemo();return;} if(current===2 && d>0 && window.geoErr){toast('Corrija o quite las UR con errores antes de continuar');return} showStep(current+d); }
 document.querySelectorAll('.step').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;const go=()=>showStep(+el.dataset.step);el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 document.querySelectorAll('.tab').forEach(t=>t.setAttribute('role','tab'));
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
@@ -1001,12 +1014,25 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.dim').forEach(x=>x.classList.remove('active'));document.getElementById(t.dataset.tab).classList.add('active');
 }));
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',2400)}
-function refreshCounts(){const a=activityRows.rows.length,e=evRows.rows.length;document.querySelectorAll('[data-count=act]').forEach(x=>x.textContent=a);document.querySelectorAll('[data-count=ev]').forEach(x=>x.textContent=e);
-  // Métricas de seguimiento desde la tabla de eventos (fila más reciente por fecha; ante empate, la agregada último, que va arriba)
-  const rows=[...evRows.rows].map(r=>({f:r.cells[0].textContent,ind:r.cells[1].textContent,v:r.cells[2].textContent}));
-  const last=(xs)=>xs.reduce((a,x)=>!a||x.f>a.f?x:a,null);
+// Filas de la UR seleccionada; las de otras UR quedan ocultas
+function own(tb){return[...tb.rows].filter(r=>{r.dataset.ur=r.dataset.ur||'UR-001';const on=r.dataset.ur===cur.id;r.classList.toggle('hidden',!on);return on})}
+function evs(id){return[...evRows.rows].filter(r=>(r.dataset.ur||'UR-001')===id).map(r=>{const c=[...r.cells].map(x=>x.textContent);return{f:c[0],base:c[1]==='Línea base',ind:c[2],v:c[3],u:c[4]}})}
+function refreshCounts(){
+  const n={act:own(activityRows).length,ev:own(evRows).length,actT:activityRows.rows.length,evT:evRows.rows.length};
+  document.querySelectorAll('[data-count]').forEach(x=>x.textContent=n[x.dataset.count]);
+  // Métricas desde la tabla de eventos (la fecha más reciente; ante empate, la agregada último, que va arriba)
+  const rows=evs(cur.id),last=xs=>xs.reduce((a,x)=>!a||x.f>a.f?x:a,null);
   const l=last(rows),s=last(rows.filter(x=>x.ind==='Supervivencia de plantación'));
-  trkLast.textContent=l?l.f.slice(0,7):'—';trkSurv.textContent=s?s.v+'%':'—'}
+  trkLast.textContent=l?l.f.slice(0,7):'—';trkSurv.textContent=s?s.v+'%':'—';trkVig.textContent=rows.some(x=>!x.base)?'Vigente':'Sin mediciones';
+  const num=v=>parseFloat(v.replace(/\./g,'').replace(',','.')),un=x=>x.v+' '+x.u.replace('Nº de ','');
+  const inds=[...evInd.options].filter(o=>!('nb' in o.dataset)).map(o=>o.value).filter(i=>rows.some(x=>x.ind===i));
+  cmpRows.replaceChildren(...(inds.length?inds.map(i=>{const b=rows.find(x=>x.ind===i&&x.base),u=last(rows.filter(x=>x.ind===i&&!x.base)),d=b&&u?num(u.v)-num(b.v):null;
+    return[i,b?un(b)+' ('+b.f.slice(0,7)+')':'Sin línea base',u?un(u)+' ('+u.f.slice(0,7)+')':'Sin mediciones aún',d===null?'—':(d>0?'+':'')+d.toLocaleString('es-CL',{maximumFractionDigits:2})+' '+(b.u==='%'?'puntos porcentuales':b.u.replace('Nº de ',''))]}):[['Esta UR aún no tiene línea base','—','—','—']]).map(c=>{const tr=document.createElement('tr');c.forEach(t=>tr.insertCell().textContent=t);return tr}));
+  const sinB=URS.filter(u=>!evs(u.id).some(x=>x.base)).map(u=>u.id),sinA=URS.filter(u=>![...activityRows.rows].some(r=>(r.dataset.ur||'UR-001')===u.id)).map(u=>u.id);
+  window.faltaBase=sinB;
+  revBase.className='review'+(sinB.length?' bad':'');revBase.textContent=sinB.length?'✕ Falta la línea base (paso 4) en: '+sinB.join(', ')+'.':'✓ Línea base registrada en todas las UR.';
+  revCar.className='review'+(sinA.length?' warn':'');revCar.textContent=sinA.length?'! Falta caracterizar y agregar actividades (paso 3) en: '+sinA.join(', ')+'.':'✓ Caracterización y actividades completas en todas las UR.';
+  const ok=!window.geoErr&&!sinB.length;listo.textContent=ok?'Listo para validación':'Faltan requisitos';listo.className='badge'+(ok?'':' yellow')}
 function addActivity(){
   const ha=parseFloat(actHa.value);if(!(ha>0)){toast('Indique la superficie de aplicación');return}
   if(ha>urHa()+0.05){toast('La superficie de aplicación ('+fmtHa(ha)+' ha) supera la superficie de la UR ('+fmtHa(urHa())+' ha)');return}
@@ -1015,21 +1041,27 @@ function addActivity(){
   [actSel.value,fmtHa(ha),actIni.value?actIni.value.slice(0,7):'—',actFin.value?actFin.value.slice(0,7):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
   tr.insertAdjacentHTML('beforeend','<td><span class="'+badge+'"></span></td><td><button class="btn">Editar</button></td>');
   tr.querySelector('.badge').textContent=est;const b=tr.querySelector('button');b.setAttribute('aria-label','Editar '+actSel.value);b.onclick=()=>toast('Actividad editada');
-  activityRows.appendChild(tr);refreshCounts();toast('Actividad agregada a la UR');
+  tr.dataset.ur=cur.id;activityRows.appendChild(tr);refreshCounts();toast('Actividad agregada a la UR');
 }
 function addEvent(){
+  if(!fMed.value){toast('Indique la fecha de medición');return}
   validate();if(fMedBox.classList.contains('err')){toast('Corrija la fecha de medición');return}
   const v=parseFloat(evVal.value),o=evInd.selectedOptions[0];if(isNaN(v)){toast('Indique el valor medido');return}
   if(o.dataset.max&&(v<0||v>+o.dataset.max)){toast('El valor debe estar entre 0 y '+o.dataset.max);return}
-  const tr=document.createElement('tr');
-  [fMed.value,evInd.value,String(v).replace('.',','),evUnit.value,evMet.value,evSrc.value].forEach((t,i)=>{const td=document.createElement('td');if(i===2){const b=document.createElement('b');b.textContent=t;td.appendChild(b)}else td.textContent=t;tr.appendChild(td)});
+  if(evTipo.value==='Línea base'&&evs(cur.id).some(x=>x.base&&x.ind===evInd.value)){toast('Esta UR ya tiene línea base para «'+evInd.value+'»');return}
+  const tr=document.createElement('tr');tr.dataset.ur=cur.id;
+  [fMed.value,evTipo.value,evInd.value,String(v).replace('.',','),evUnit.value,evMet.value,evSrc.value].forEach((t,i)=>{const td=document.createElement('td');if(i===3){const b=document.createElement('b');b.textContent=t;td.appendChild(b)}else td.textContent=t;tr.appendChild(td)});
   tr.insertAdjacentHTML('beforeend','<td><button class="btn">Ver</button></td>');const b=tr.querySelector('button');b.setAttribute('aria-label','Ver evento '+evInd.value+' '+fMed.value);b.onclick=()=>toast('Evento abierto');
-  evRows.prepend(tr);refreshCounts();toast('Evento guardado con ID '+Math.random().toString(16).slice(2,10).toUpperCase()+' · visible en el seguimiento de la UR');
+  evRows.insertBefore(tr,[...evRows.rows].find(x=>x.cells[0].textContent<=fMed.value)||null);refreshCounts();toast('Evento guardado con ID '+Math.random().toString(16).slice(2,10).toUpperCase()+' · visible en el seguimiento de la UR');
 }
-function indSync(){const o=evInd.selectedOptions[0];evUnit.value=o.dataset.u;if(o.dataset.max){evVal.max=o.dataset.max;evRange.textContent='Rango válido: 0–'+o.dataset.max+'.'}else{evVal.removeAttribute('max');evRange.textContent='Valor numérico ≥ 0.'}}
+function indSync(){
+  const base=evTipo.value==='Línea base';[...evInd.options].forEach(o=>o.disabled=base&&'nb' in o.dataset);
+  if(evInd.selectedOptions[0].disabled)evInd.value='Cobertura vegetal';
+  const o=evInd.selectedOptions[0];evUnit.value=o.dataset.u;if(o.dataset.max){evVal.max=o.dataset.max;evRange.textContent='Rango válido: 0–'+o.dataset.max+'.'}else{evVal.removeAttribute('max');evRange.textContent='Valor numérico ≥ 0.'}validate()}
 function submitDemo(){
   if(!document.getElementById('agree').checked){toast('Marque la declaración antes de enviar');return}
-  if(window.geoErr){toast('El polígono tiene errores: corríjalos en el paso 2');return}
+  if(window.geoErr){toast('Hay polígonos con errores: corríjalos en el paso 2');return}
+  if(faltaBase.length){toast('Registre la línea base de '+faltaBase.join(', ')+' antes de enviar');return}
   if(!locOk.checked){toast('Confirme la ubicación de la UR antes de enviar');return}
   toast('Demo: iniciativa enviada a validación institucional');
 }
@@ -1056,12 +1088,17 @@ function cdToggle(){const on=cd.value.startsWith('CD13');cdOtra.disabled=!on;cdR
 function validate(){
   const ini=fIni.value,fin=fFin.value,med=fMed.value,hoy=new Date().toISOString().slice(0,10);
   fFinBox.classList.toggle('err',!!(fin&&ini&&fin<ini));
-  const urIni=(urYear.value||'2025')+'-01-01';fMedErr.textContent='Debe ser igual o posterior al inicio de la UR ('+urYear.value+') y no superar la fecha actual.';
-  fMedBox.classList.toggle('err',!!(med&&(med<urIni||med>hoy)));
+  // Reglas de coherencia temporal del informe v5 (secc. 2.6 y Anexo): la línea base puede ser previa al inicio; el seguimiento, no
+  const base=evTipo.value==='Línea base',mis=evs(cur.id).filter(x=>x.ind===evInd.value),seg=mis.filter(x=>!x.base).map(x=>x.f).sort()[0],b=mis.find(x=>x.base);
+  const m=!med?'':med>hoy?'No puede ser posterior a hoy.':base?(seg&&med>seg?'La línea base no puede ser posterior a la primera medición de seguimiento ('+seg+').':''):med<(urYear.value||'2025')+'-01-01'?'Es anterior al inicio de la UR ('+urYear.value+'). Si describe el estado inicial, regístrela como línea base.':b&&med<b.f?'No puede ser anterior a la línea base ('+b.f+').':'';
+  fMedErr.textContent=m;fMedBox.classList.toggle('err',!!m);
 }
 // ponytail: asociación label↔control automática para accesibilidad
 document.querySelectorAll('.field > label:not(.check)').forEach((l,i)=>{const c=l.parentElement.querySelector('input,select,textarea');if(c&&!l.htmlFor){if(!c.id)c.id='f'+i;l.htmlFor=c.id}});
 document.querySelectorAll('table button').forEach(b=>{if(!b.getAttribute('aria-label')){const r=b.closest('tr');if(r&&r.cells[0])b.setAttribute('aria-label',b.textContent.trim()+' · '+r.cells[0].textContent.trim().slice(0,60))}});
+/* ---- Unidades de Restauración. g = lista de polígonos, cada uno [anillo exterior, ...huecos], vértices {lat,lng} ---- */
+const urCoords=[[-36.838288,-73.043064],[-36.837126,-73.038849],[-36.838558,-73.035516],[-36.841892,-73.035105],[-36.843934,-73.038098],[-36.843113,-73.042253],[-36.8406,-73.043614]];
+let nUR=1,URS=[{id:'UR-001',n:'Bosque esclerófilo costero',ej:true,g:[[urCoords.map(c=>({lat:c[0],lng:c[1]}))]]}],cur=URS[0];
 /* ---- Familias de prácticas (PRODOC GEF Restauración de Paisajes, Tabla 7; por confirmar) ---- */
 const FAM=[['Producción agrícola resiliente y sustentable','Agroecología, agroforestería, policultivos, terrazas, franjas de infiltración, buffers riparianos y prediales.'],['Ganadería sustentable y regenerativa','Manejo holístico y rotación del ganado según capacidad de carga, integración con producción agrícola.'],['Manejo sustentable de bosque nativo','Planes de manejo con criterios de biodiversidad según tipo forestal, silvicultura preventiva.'],['Continuo restaurativo','Reforestación con especies nativas, rehabilitación y restauración ecológica, corredores, control de especies exóticas.']];
 function famSync(){const on=[...famGrid.querySelectorAll('input:checked')].map(i=>i.value),prev=urFam.value;urFam.innerHTML=(on.length?on:['Seleccione primero una familia en el paso 1']).map(f=>'<option>'+f+'</option>').join('');urFam.disabled=!on.length;if(on.includes(prev))urFam.value=prev}
@@ -1070,9 +1107,9 @@ famSync();alcToggle();otroToggle();refreshCounts();showStep(0);
 setLevel(1);
 
 /* ---- Mapa (Leaflet + teselas públicas) ---- */
-const urCoords=[[-36.838288,-73.043064],[-36.837126,-73.038849],[-36.838558,-73.035516],[-36.841892,-73.035105],[-36.843934,-73.038098],[-36.843113,-73.042253],[-36.8406,-73.043614]];
-let map,ur,urLabel;
-function urHa(){return ur?polyAreaHa(ur.getLatLngs()[0]):42.6}
+let map,ur,urLabel,urOtras;
+function haOf(g){return g.reduce((a,p)=>a+p.reduce((x,r,i)=>x+(i?-1:1)*polyAreaHa(r),0),0)}
+function urHa(){return haOf(cur.g)}
 if(!window.L){document.getElementById('mapFooter').textContent='Mapa no disponible (no se pudo cargar Leaflet). El resto de la ficha funciona.';}else{
 map=L.map('map',{zoomControl:true,attributionControl:true}).setView([-36.8405,-73.0395],14);
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'});
@@ -1080,41 +1117,75 @@ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:
 sat.addTo(map);L.control.layers({'Satelital':sat,'OpenStreetMap':osm},null,{position:'topright'}).addTo(map);
 sat.on('tileerror',()=>{document.getElementById('mapFooter').textContent='Sin conexión: las teselas no cargaron. El polígono sigue siendo editable.'});
 const urStyle={color:'#009ecb',weight:3,fillColor:'#009ecb',fillOpacity:.3};
-ur=L.polygon(urCoords,urStyle).addTo(map);
-urLabel=L.marker(ur.getBounds().getCenter(),{icon:L.divIcon({className:'ur-label',html:'UR-001 · 42,6 ha',iconSize:null}),interactive:false}).addTo(map);
-map.fitBounds(ur.getBounds().pad(.6));
+urOtras=L.layerGroup().addTo(map);
+ur=L.polygon(cur.g,urStyle).addTo(map);
+urLabel=L.marker(ur.getBounds().getCenter(),{interactive:false}).addTo(map);
+fitUR([cur]);
 }
+function fitUR(us){const b=L.latLngBounds(us.flatMap(u=>u.g.flat(2)).filter(p=>Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180));if(b.isValid())map.fitBounds(b.pad(.5))}
 // ponytail: área por fórmula esférica simple; suficiente para la maqueta
 function polyAreaHa(latlngs){const R=6378137;let a=0;const n=latlngs.length;for(let i=0;i<n;i++){const p1=latlngs[i],p2=latlngs[(i+1)%n];a+=(p2.lng-p1.lng)*Math.PI/180*(2+Math.sin(p1.lat*Math.PI/180)+Math.sin(p2.lat*Math.PI/180))}return Math.abs(a*R*R/2)/10000}
 function fmtHa(h){return h.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})}
-function setUR(latlngs){ur.setLatLngs(latlngs);const ha=polyAreaHa(ur.getLatLngs()[0]);urLabel.setLatLng(ur.getBounds().getCenter());urLabel.setIcon(L.divIcon({className:'ur-label',html:'UR-001 · '+fmtHa(ha)+' ha',iconSize:null}));document.querySelectorAll('[data-ha]').forEach(e=>{const k=e.dataset.ha;const v=k==='short'?fmtHa(ha)+' ha':k==='badge'?'UR-001 · '+fmtHa(ha)+' ha':k==='pnrp'?'Paisaje de restauración Nahuelbuta–Biobío · '+fmtHa(ha*.89)+' ha (89%)':fmtHa(ha);if(e.tagName==='INPUT')e.value=v;else e.textContent=v});geoValidate();return ha}
-function calcArea(show){if(!map){toast('Mapa no disponible');return}const ha=polyAreaHa(ur.getLatLngs()[0]);setUR(ur.getLatLngs()[0]);if(show)toast('Superficie calculada desde el polígono: '+fmtHa(ha)+' ha')}
-let drawing=false,pts=[],tmp=null;
-function startDraw(){if(!map){toast('Mapa no disponible');return}if(drawing){finishDraw();return}drawing=true;pts=[];document.getElementById('mapbox').classList.add('drawing');document.getElementById('drawBtn').textContent='✓ Terminar polígono';toast('Haga clic en el mapa para agregar vértices; doble clic o «✓ Terminar polígono» para cerrar');map.doubleClickZoom.disable()}
-function finishDraw(){drawing=false;document.getElementById('mapbox').classList.remove('drawing');document.getElementById('drawBtn').textContent='＋ Dibujar polígono';map.doubleClickZoom.enable();if(tmp){map.removeLayer(tmp);tmp=null}if(pts.length>=3){setUR(pts);toast('Polígono de la UR actualizado · '+fmtHa(polyAreaHa(ur.getLatLngs()[0]))+' ha')}else toast('Se necesitan al menos 3 vértices')}
+// Pinta la UR seleccionada y la lista; geoValidate() recalcula los controles cuando cambia alguna geometría
+function paint(){
+  const ha=urHa(),put=(q,v)=>document.querySelectorAll(q).forEach(e=>{const t=typeof v==='function'?v(e):v;if(e.tagName==='INPUT')e.value=t;else e.textContent=t});
+  put('[data-urid]',cur.id);put('[data-urname]',cur.n||'Sin nombre');if(document.activeElement!==urNom)urNom.value=cur.n;
+  put('[data-ha]',e=>({short:fmtHa(ha)+' ha',badge:cur.id+' · '+fmtHa(ha)+' ha',pnrp:cur.ej?'Paisaje de restauración Nahuelbuta–Biobío · '+fmtHa(ha*.89)+' ha (89%)':'Por calcular (geoproceso simulado)'})[e.dataset.ha]||fmtHa(ha));
+  if(!drawing)drawBtn.textContent='✎ Redibujar '+cur.id;
+  evUr.replaceChildren(...URS.map(u=>new Option(u.id+' · '+(u.n||'Sin nombre'),u.id,false,u===cur)));
+  urRows.replaceChildren(...URS.map(u=>{const tr=document.createElement('tr'),c=u.chk||{};if(u===cur)tr.style.background='rgba(0,158,203,.14)';
+    [u.id,u.n||'Sin nombre',c.err?'—':fmtHa(haOf(u.g))].forEach(t=>tr.insertCell().textContent=t);
+    const b=document.createElement('span');b.className='badge'+(c.err?' red':c.warn?' yellow':'');b.textContent=c.err?'Con errores':c.warn?'Con advertencias':'Válido';tr.insertCell().append(b);
+    const td=tr.insertCell();[['Seleccionar',()=>{selUR(u.id);if(map)fitUR([u])},u===cur],['Quitar',()=>quitarUR(u),URS.length===1]].forEach(([t,f,off])=>{const x=document.createElement('button');x.className='btn';x.textContent=t;x.disabled=off;x.style.marginRight='6px';x.setAttribute('aria-label',t+' '+u.id);x.onclick=f;td.append(x)});return tr}));
+  const sol=URS.some(u=>u.chk&&u.chk.sol.length);
+  urN.textContent=URS.length===1?'1 UR creada':URS.length+' UR creadas';urN5.textContent=URS.length;
+  urTot.textContent='Superficie total: '+fmtHa(URS.reduce((a,u)=>a+(u.chk&&u.chk.err?0:haOf(u.g)),0))+' ha'+(window.geoErr?' (sin las UR con errores)':'')+(sol?', sin descontar las superposiciones entre UR. Para el reporte, el área común se cuenta una sola vez.':'.');
+  if(map){const ico=(u,k)=>L.divIcon({className:'ur-label',html:u.id+(k?' · '+fmtHa(haOf(u.g))+' ha':''),iconSize:null});
+    ur.setLatLngs(cur.g);urLabel.setLatLng(ur.getBounds().getCenter());urLabel.setIcon(ico(cur,1));urOtras.clearLayers();
+    URS.filter(u=>u!==cur).forEach(u=>{const p=L.polygon(u.g,{color:'#fff',weight:2,dashArray:'5 4',fillColor:'#009ecb',fillOpacity:.15}).bindTooltip(u.id+' · '+fmtHa(haOf(u.g))+' ha').on('click',()=>{if(!drawing)selUR(u.id)});urOtras.addLayer(p)});ur.bringToFront()}
+  checks();refreshCounts();validate()}
+function selUR(id){cur=URS.find(u=>u.id===id)||cur;paint()}
+function nuevaUR(n,g){const u={id:'UR-'+String(++nUR).padStart(3,'0'),n:n||'UR sin nombre',g};URS.push(u);return u}
+function quitarUR(u){
+  const filas=[...activityRows.rows,...evRows.rows].filter(r=>r.dataset.ur===u.id);
+  if(!confirm('¿Quitar '+u.id+(filas.length?' con sus '+filas.length+' actividades y eventos':'')+'? No se puede deshacer.'))return;
+  filas.forEach(r=>r.remove());URS=URS.filter(x=>x!==u);if(cur===u)cur=URS[0];geoValidate();toast(u.id+' quitada')}
+function calcArea(){geoValidate();toast('Superficie de '+cur.id+' calculada desde el polígono: '+fmtHa(urHa())+' ha')}
+let drawing=false,pts=[],tmp=null,esNueva=false;
+function startDraw(nueva){if(!map){toast('Mapa no disponible');return}if(drawing){finishDraw();return}drawing=true;esNueva=nueva;pts=[];document.getElementById('mapbox').classList.add('drawing');const b=nueva?drawNew:drawBtn;b.textContent='✓ Terminar polígono';(nueva?drawBtn:drawNew).disabled=true;toast('Haga clic en el mapa para agregar vértices; doble clic o «✓ Terminar polígono» para cerrar');map.doubleClickZoom.disable()}
+function finishDraw(){
+  drawing=false;document.getElementById('mapbox').classList.remove('drawing');drawNew.textContent='＋ Dibujar nueva UR';drawNew.disabled=drawBtn.disabled=false;map.doubleClickZoom.enable();if(tmp){map.removeLayer(tmp);tmp=null}
+  const r=pts.filter((p,i)=>!i||!p.equals(pts[i-1])).map(p=>({lat:p.lat,lng:p.lng}));
+  if(r.length<3){paint();toast('Se necesitan al menos 3 vértices');return}
+  if(esNueva)cur=nuevaUR('UR dibujada',[[r]]);else{cur.g=[[r]];cur.ej=false}
+  geoValidate();toast((esNueva?cur.id+' creada':'Polígono de '+cur.id+' actualizado')+' · '+fmtHa(urHa())+' ha')}
 if(map){map.on('click',e=>{if(!drawing)return;pts.push(e.latlng);if(tmp)map.removeLayer(tmp);tmp=L.polyline(pts,{color:'#ffc107',weight:2,dashArray:'4 4'}).addTo(map)});
 map.on('dblclick',e=>{if(drawing)finishDraw()});}
-function firstRing(g){
-  const feats=g.type==='FeatureCollection'?g.features:Array.isArray(g)?g.flatMap(x=>x.features||[x]):g.type==='Feature'?[g]:[{geometry:g}];
-  for(const f of feats){const geom=f&&f.geometry;if(!geom)continue;
-    if(geom.type==='Polygon')return geom.coordinates[0].map(c=>L.latLng(c[1],c[0]));
-    if(geom.type==='MultiPolygon')return geom.coordinates[0][0].map(c=>L.latLng(c[1],c[0]))}
-  throw new Error('sin polígonos')}
-function kmlToRing(txt){
+// Cada entidad del archivo = una UR; un multipolígono (o las partes de un mismo Placemark) queda como una sola UR
+const ring=cs=>{const r=cs.map(c=>({lat:+c[1],lng:+c[0]}));if(r.some(p=>!isFinite(p.lat)||!isFinite(p.lng)))throw new Error('coordenadas');if(r.length>1&&r[0].lat===r[r.length-1].lat&&r[0].lng===r[r.length-1].lng)r.pop();return r};
+function geoToUR(g){
+  const feats=(Array.isArray(g)?g:[g]).flatMap(x=>x.type==='FeatureCollection'?x.features:x.type==='Feature'?[x]:[{geometry:x}]);
+  const pol=m=>!m?[]:m.type==='Polygon'?[m.coordinates]:m.type==='MultiPolygon'?m.coordinates:m.type==='GeometryCollection'?m.geometries.flatMap(pol):[];
+  return feats.map(f=>{const p=f.properties||{},k=Object.keys(p).find(k=>/^(name|nombre|nom)$/i.test(k)&&p[k]);return{n:k?String(p[k]):'',g:pol(f.geometry).map(x=>x.map(ring))}}).filter(u=>u.g.length)}
+function kmlToUR(txt){
   const doc=new DOMParser().parseFromString(txt,'text/xml');if(doc.querySelector('parsererror'))throw new Error('kml inválido');
-  const el=doc.getElementsByTagName('coordinates')[0];if(!el)throw new Error('sin coordenadas');
-  const ring=el.textContent.trim().split(/\s+/).map(p=>p.split(',').map(Number)).filter(c=>c.length>=2&&!isNaN(c[0])).map(c=>L.latLng(c[1],c[0]));
-  if(ring.length<3)throw new Error('sin polígonos');return ring}
+  const T=(e,t)=>[...e.getElementsByTagNameNS('*',t)],m=new Map();
+  T(doc,'Polygon').forEach(p=>{let f=p;while(f.parentElement&&f.localName!=='Placemark')f=f.parentElement;if(!m.has(f)){const n=f.localName==='Placemark'&&[...f.children].find(c=>c.localName==='name');m.set(f,{n:n?n.textContent.trim():'',g:[]})}
+    m.get(f).g.push(['outerBoundaryIs','innerBoundaryIs'].flatMap(t=>T(p,t)).flatMap(b=>T(b,'coordinates')).map(c=>ring(c.textContent.trim().split(/\s+/).map(x=>x.split(',')))))});
+  return[...m.values()].filter(u=>u.g.some(p=>p.length))}
 function importGeo(inp){
   const f=inp.files[0];if(!f||!map)return;const ext=f.name.split('.').pop().toLowerCase();
-  const done=ring=>{setUR(ring);map.fitBounds(ur.getBounds().pad(.4));toast('Archivo importado ('+f.name+') · '+fmtHa(polyAreaHa(ur.getLatLngs()[0]))+' ha')};
+  const done=us=>{if(!us.length){toast('El archivo no contiene polígonos: las UR no se pueden crear desde puntos o líneas');return}
+    if(us.length>100){toast('El archivo trae '+us.length+' polígonos; esta maqueta admite hasta 100 por archivo');return}
+    const nv=us.map((u,i)=>nuevaUR((u.n||'Polígono '+(i+1)).slice(0,60),u.g));cur=nv[0];geoValidate();fitUR(nv);
+    const mal=nv.filter(u=>u.chk.err).length;toast((nv.length===1?'1 UR creada':nv.length+' UR creadas')+' desde '+f.name+(mal?' · '+mal+' con errores: revise la validación espacial':' · '+fmtHa(nv.reduce((a,u)=>a+haOf(u.g),0))+' ha'))};
   let p;
-  if(ext==='geojson'||ext==='json')p=f.text().then(t=>firstRing(JSON.parse(t)));
-  else if(ext==='kml')p=f.text().then(kmlToRing);
-  else if(ext==='zip'){if(!window.shp){toast('No se pudo cargar el lector de Shapefile (sin conexión)');inp.value='';return}p=f.arrayBuffer().then(b=>shp(b)).then(firstRing)}
+  if(ext==='geojson'||ext==='json')p=f.text().then(t=>geoToUR(JSON.parse(t)));
+  else if(ext==='kml')p=f.text().then(kmlToUR);
+  else if(ext==='zip'){if(!window.shp){toast('No se pudo cargar el lector de Shapefile (sin conexión)');inp.value='';return}p=f.arrayBuffer().then(b=>shp(b)).then(geoToUR)}
   else if(ext==='shp'){toast('Un .shp suelto no basta: suba el Shapefile comprimido en .zip (.shp, .shx, .dbf y .prj)');inp.value='';return}
   else{toast('Formato no permitido. Use GeoJSON, KML o Shapefile (.zip)');inp.value='';return}
-  p.then(done).catch(()=>toast('No se pudo leer el archivo: verifique que contenga un polígono en WGS84'));inp.value=''}
+  p.then(done).catch(()=>toast('No se pudo leer el archivo: verifique el formato y que las coordenadas estén en WGS84'));inp.value=''}
 
 /* ---- Cuenca / subcuenca / subsubcuenca DGA (códigos de ejemplo; reemplazar por el listado oficial) ---- */
 const DGA={'083 · Río Biobío':{'0834 · Río Biobío Bajo':['08340 · Estero Nonguén','08341 · Río Andalién'],'0833 · Río Biobío Medio':['08330 · Río Laja']},'081 · Río Itata':{'0811 · Río Itata Bajo':['08110 · Estero Coelemu']}};
@@ -1124,34 +1195,45 @@ fillSel(dgaC,Object.keys(DGA));dgaSync(1);
 
 /* ---- Validación espacial (ponytail: bbox de Chile y de la región como aproximación; usar capas oficiales en producción) ---- */
 function segInt(a,b,c,d){const o=(p,q,r)=>(q.lng-p.lng)*(r.lat-p.lat)-(q.lat-p.lat)*(r.lng-p.lng);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0}
+const lados=g=>g.flat().flatMap(r=>r.map((p,i)=>[p,r[(i+1)%r.length]]));
+const caja=g=>{const v=g.flat(2),f=k=>v.reduce((a,p)=>[Math.min(a[0],p[k]),Math.max(a[1],p[k])],[1/0,-1/0]);return[...f('lat'),...f('lng')]};
+function cortes(L,lat){return L.filter(([a,b])=>(a.lat>lat)!==(b.lat>lat)).map(([a,b])=>a.lng+(lat-a.lat)*(b.lng-a.lng)/(b.lat-a.lat)).sort((x,y)=>x-y)}
+// Se superponen si algún lado se cruza o si un punto interior de uno cae dentro del otro. Vecinos que solo comparten borde no cuentan.
+// ponytail: O(n·m) tras filtrar por caja; basta para la maqueta. En producción, ST_Intersects/ST_Area en PostGIS
+function solapan(A,B){
+  const a=caja(A),b=caja(B);if(a[1]<=b[0]||b[1]<=a[0]||a[3]<=b[2]||b[3]<=a[2])return false;
+  const la=lados(A),lb=lados(B);if(la.some(([p,q])=>lb.some(([r,s])=>segInt(p,q,r,s))))return true;
+  const dentro=(c,l,o)=>{const y=c[0]+(c[1]-c[0])*.4987,x=cortes(l,y);if(x.length<2)return false;const m=(x[0]+x[1])/2;return cortes(o,y).filter(v=>v<m).length%2===1};
+  return dentro(a,la,lb)||dentro(b,lb,la)}
 function geoValidate(){
-  if(!ur||!document.getElementById('geoChecks'))return;
-  let r=ur.getLatLngs()[0].slice();if(r.length>1&&r[0].equals(r[r.length-1]))r.pop();
-  const n=r.length,ha=polyAreaHa(r);let cross=false;
-  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segInt(r[i],r[(i+1)%n],r[j],r[(j+1)%n]))cross=true}
-  const inChile=r.every(p=>p.lat<-17&&p.lat>-56&&p.lng>-110&&p.lng<-66);
-  const inReg=r.every(p=>p.lat<-36&&p.lat>-38.6&&p.lng>-74&&p.lng<-71);
-  const rows=[[n>=3,0,'Polígono con al menos 3 vértices'],[!cross,0,'Geometría válida: sin autointersecciones'],[inChile,0,'Coordenadas WGS84 dentro de Chile (descarta latitud/longitud invertidas o sistemas proyectados)'],[ha>0.01&&ha<=50000,0,'Superficie calculada ('+fmtHa(ha)+' ha) en un rango plausible'],[inReg,1,'Ubicación dentro de la región declarada (Biobío)'],[true,1,'Sin solape con UR de otros titulares (verificación simulada)']];
-  window.geoErr=rows.filter(x=>!x[0]&&!x[1]).length;const warn=rows.filter(x=>!x[0]&&x[1]).length;
-  geoChecks.innerHTML=rows.map(x=>'<div class="review'+(x[0]?'':x[1]?' warn':' bad')+'">'+(x[0]?'✓ ':x[1]?'! ':'✕ ')+x[2]+'</div>').join('');
-  geoBadge.textContent=geoErr?geoErr+' error(es)':warn?'Con advertencias':'Válido';geoBadge.className='badge'+(geoErr?' red':warn?' yellow':'');
-  const rg=document.getElementById('revGeo');if(rg){rg.className='review'+(geoErr?' bad':warn?' warn':'');rg.textContent=geoErr?'✕ El polígono de la UR tiene errores de validación espacial (paso 2).':warn?'! Polígono definido; revise las advertencias de ubicación (paso 2).':'✓ Polígono de UR definido, válido y con superficie calculada.'}
-  if(map2)refreshMap2();else if(ur)sumLoc();
-}
+  URS.forEach(u=>{
+    const v=u.g.flat(2),ha=haOf(u.g),cruza=u.g.flat().some(r=>{const n=r.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(segInt(r[i],r[(i+1)%n],r[j],r[(j+1)%n]))return true}return false});
+    const en=(a,b,c,d)=>v.every(p=>p.lat>a&&p.lat<b&&p.lng>c&&p.lng<d),sol=URS.filter(x=>x!==u&&solapan(u.g,x.g)).map(x=>x.id);
+    const rows=[[u.g.flat().every(r=>r.length>=3),0,'Polígono con al menos 3 vértices'],[!cruza,0,'Geometría válida: sin autointersecciones'],[en(-56,-17,-110,-66),0,'Coordenadas WGS84 dentro de Chile (descarta latitud/longitud invertidas o sistemas proyectados)'],[ha>0.01&&ha<=50000,0,'Superficie calculada ('+fmtHa(ha)+' ha) en un rango plausible'],[en(-38.6,-36,-74,-71),1,'Ubicación dentro de la región declarada (Biobío)'],[!sol.length,1,sol.length?'Se superpone con '+sol.join(', ')+' de esta iniciativa: el área común se cuenta una sola vez':'Sin superposición con otras UR de esta iniciativa'],[true,1,'Sin solape con UR de otros titulares (verificación simulada)']];
+    u.chk={rows,sol,err:rows.filter(x=>!x[0]&&!x[1]).length,warn:rows.filter(x=>!x[0]&&x[1]).length}});
+  window.geoErr=URS.filter(u=>u.chk.err).length;paint();
+  if(map2)refreshMap2();else if(ur)sumLoc()}
+function checks(){
+  const c=cur.chk;if(!c)return;
+  geoChecks.innerHTML=c.rows.map(x=>'<div class="review'+(x[0]?'':x[1]?' warn':' bad')+'">'+(x[0]?'✓ ':x[1]?'! ':'✕ ')+x[2]+'</div>').join('');
+  geoBadge.textContent=c.err?c.err+(c.err===1?' error':' errores'):c.warn?'Con advertencias':'Válido';geoBadge.className='badge'+(c.err?' red':c.warn?' yellow':'');
+  const ids=k=>URS.filter(u=>u.chk&&u.chk[k]).map(u=>u.id).join(', '),w=ids('warn');
+  revGeo.className='review'+(geoErr?' bad':w?' warn':'');revGeo.textContent=geoErr?'✕ Hay errores en el polígono de: '+ids('err')+' (paso 2).':w?'! Revise las advertencias del polígono de: '+w+' (paso 2).':'✓ Polígonos de las UR definidos, válidos y con superficie calculada.'}
 /* ---- Mapa de verificación final (paso 5) ---- */
 let map2,ur2;
 function initMap2(){
   if(!ur)return;sumLoc();
   if(!window.L)return;
-  if(!map2){map2=L.map('map2').setView(ur.getBounds().getCenter(),14);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(map2)}
+  if(!map2){map2=L.map('map2').setView([-36.84,-73.04],14);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(map2)}
   setTimeout(()=>{map2.invalidateSize();refreshMap2()},60);
 }
 function refreshMap2(){
-  if(!map2)return;if(ur2)map2.removeLayer(ur2);ur2=L.polygon(ur.getLatLngs(),{color:'#009ecb',weight:3,fillOpacity:.3}).addTo(map2);map2.fitBounds(ur2.getBounds().pad(.5));
+  if(!map2)return;if(ur2)map2.removeLayer(ur2);sumLoc();
+  ur2=L.featureGroup(URS.map(u=>L.polygon(u.g,{color:'#009ecb',weight:3,fillOpacity:.3}).bindTooltip(u.id))).addTo(map2);map2.fitBounds(ur2.getBounds().pad(.3));
 }
 function sumLoc(){
-  const c=ur.getBounds().getCenter();
-  locSummary.textContent='UR-001 · '+fmtHa(polyAreaHa(ur.getLatLngs()[0]))+' ha · Región: Biobío · Comuna: Concepción · Cuenca: '+dgaC.value+' · Centroide: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+' (WGS84)';
+  locSummary.replaceChildren(...URS.map(u=>{const c=L.polygon(u.g).getBounds().getCenter(),d=document.createElement('div');
+    d.textContent=u.id+' · '+fmtHa(haOf(u.g))+' ha · '+(u.ej?'Región: Biobío · Comuna: Concepción · Cuenca: '+dgaC.value:'Región, comuna y cuenca: por calcular (geoproceso simulado)')+' · Centroide: '+c.lat.toFixed(5)+', '+c.lng.toFixed(5)+' (WGS84)';return d}));
 }
 geoValidate();
 
@@ -1172,10 +1254,10 @@ const GLO=[
 ['FERM','Plataforma de la FAO que reúne iniciativas y áreas bajo restauración de todo el mundo.',1],
 ['Gobernanza','Forma en que instituciones, comunidades y otros actores toman decisiones y se coordinan.',0],
 ['Iniciativa de restauración','Proyecto, programa o intervención que agrupa una o más Unidades de Restauración.',1],
-['Línea base','Mediciones que describen el estado inicial de la UR, antes o al comienzo de la intervención. Es distinta de la referencia y del estado objetivo.',1],
+['Línea base','Mediciones que describen el estado inicial de la UR, antes o al comienzo de la intervención. Es obligatoria para publicar. Es distinta de la referencia y del estado objetivo.',1],
 ['Meta 2','Compromiso del Marco Mundial de Biodiversidad: que al 2030 al menos el 30 % de los ecosistemas degradados esté en restauración efectiva.',1],
 ['Monitoreo vigente','La UR tiene mediciones dentro del plazo establecido. El plazo está por acordar con el MMA.',1],
-['Nivel de validación','Respaldo de un dato publicado: autodeclarado, validado técnicamente o verificado en terreno.',1],
+['Nivel de validación','Respaldo de un dato. Parte como autodeclarado; pasa a validado técnicamente cuando la revisión lo acepta, y a verificado en terreno si un organismo competente lo constata en el sitio. Lo asigna el sistema.',1],
 ['Objeto de restauración','Aquello que se busca recuperar, como especies, ecosistemas, suelos o cuencas.',1],
 ['Pertinencia cultural','Adecuación de la intervención a las prácticas, valores y formas de organización de las comunidades del territorio.',0],
 ['PNRP','Plan Nacional de Restauración de Paisajes 2021-2030. Busca incorporar 1.000.000 de hectáreas al proceso de restauración.',1],
