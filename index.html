@@ -363,6 +363,8 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="field"><label>Alcance <span class="req">*</span></label><select id="alc" onchange="alcToggle()"><option>Proyecto individual</option><option selected>Parte de un programa</option></select><div class="help">Proyecto acotado, o intervención que forma parte de un programa o marco de restauración mayor.</div></div>
               <div class="field full" id="progBox" style="display:none"><label>Nombre del programa <span class="req">*</span></label><input value="Programa de restauración de paisajes costeros del Biobío" placeholder="Programa, estrategia o marco de restauración al que pertenece la iniciativa"></div>
               <div class="field"><label>Escala de intervención <span class="req">*</span></label><select><option>Puntual · predio o sitio</option><option selected>Gran escala · paisaje, cuenca o territorio</option></select><div class="help">Distingue proyectos acotados (p. ej. un predio) de intervenciones a escala de paisaje.</div></div>
+              <div class="field"><label>Naturaleza jurídica <span class="req">*</span><span class="tip" title="Campo exigido por los Términos de Referencia; categorías propuestas, por validar con el MMA">ⓘ</span></label><select id="nj" onchange="njBox.style.display=nj.value==='Otra'?'block':'none'"><option>Restauración voluntaria</option><option>Medida de compensación asociada a RCA</option><option>Reparación por daño ambiental</option><option selected>Programa público</option><option>Instrumento sectorial</option><option>Otra</option></select><div class="help">Origen legal o programático de la intervención. Distingue lo voluntario de lo que responde a una obligación.</div></div>
+              <div class="field full" id="njBox" style="display:none"><label>Otra naturaleza jurídica, ¿cuál? <span class="req">*</span></label><input placeholder="Especificar"></div>
               <div class="field full"><label>Enfoque de la iniciativa · familia de prácticas <span class="req">*</span></label><div class="checkgrid" id="famGrid"></div><div class="help">Seleccione una o más; pase el cursor para ver ejemplos. Tipología tentativa tomada del proyecto GEF Restauración de Paisajes (PRODOC, Tabla 7), por confirmar con la contraparte.</div></div>
               <div class="field full"><label>Énfasis transversal <span class="opt">opcional</span></label><div class="checkgrid"><label class="check"><input type="checkbox"> Soluciones basadas en la Naturaleza (SbN)</label><label class="check"><input type="checkbox" checked> Biodiversidad</label><label class="check"><input type="checkbox"> Servicios ecosistémicos</label></div></div>
               <div class="field n2"><label>Beneficiarios <span class="opt">opcional</span></label><textarea style="min-height:65px">Comunidades locales, organizaciones territoriales y propietarios del área de intervención.</textarea></div>
@@ -839,8 +841,9 @@ td select{padding:3px 6px;font-size:14.6px}
                 <table>
                   <thead><tr><th>Actividad</th><th>Superficie (ha)</th><th>Inicio</th><th>Término</th><th>Estado</th><th></th></tr></thead>
                   <tbody id="activityRows">
-                    <tr><td>AC02 – Contención de erosión</td><td>20,4</td><td>2025-04</td><td>2025-09</td><td><span class="badge gray">Monitoreo posterior</span></td><td><button class="btn" onclick="toast('Actividad editada')">Editar</button></td></tr>
+                    <tr><td>AC02 – Contención de erosión</td><td>10,4</td><td>2025-04</td><td>2025-09</td><td><span class="badge gray">Monitoreo posterior</span></td><td><button class="btn" onclick="toast('Actividad editada')">Editar</button></td></tr>
                     <tr><td>AC07 – Exclusiones para desarrollo de vegetación natural</td><td>12,2</td><td>2025-06</td><td>—</td><td><span class="badge">En progreso</span></td><td><button class="btn" onclick="toast('Actividad editada')">Editar</button></td></tr>
+                    <tr><td>AC15 – Plantación o siembra de especies nativas</td><td>10,0</td><td>2025-06</td><td>2025-08</td><td><span class="badge gray">Monitoreo posterior</span></td><td><button class="btn" onclick="toast('Actividad editada')">Editar</button></td></tr>
                     <tr><td>AC09 – Control de especies invasoras</td><td>8,0</td><td>2026-11</td><td>—</td><td><span class="badge yellow">En preparación</span></td><td><button class="btn" onclick="toast('Actividad editada')">Editar</button></td></tr>
                   </tbody>
                 </table>
@@ -849,7 +852,7 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="category-card">
                 <div class="category-head"><span>4.2</span><strong>Nueva actividad</strong></div>
                 <div class="grid">
-                  <div class="field"><label>Actividad <span class="req">*</span></label><select id="actSel"><option>AC01 – Prácticas productivas sostenibles</option><option>AC02 – Contención de erosión</option><option>AC03 – Producción de plantas nativas</option><option>AC04 – Colecta de germoplasma</option><option>AC05 – Rescate y reintroducción de fauna</option><option>AC06 – Mejoramiento de condiciones físicas, químicas y biológicas</option><option>AC07 – Exclusiones para desarrollo de vegetación natural</option><option>AC08 – Trabajo con comunidades locales</option><option>AC09 – Control de especies invasoras</option><option>AC10 – Recuperación de ecosistemas acuáticos</option><option>AC11 – Monitoreo de la respuesta ecológica</option><option>AC12 – Educación ambiental</option><option>AC13 – Otras actividades registrables</option><option>AC14 – Descripción del ecosistema de referencia</option></select></div>
+                  <div class="field"><label>Actividad <span class="req">*</span></label><select id="actSel"><option>AC01 – Prácticas productivas sostenibles</option><option>AC02 – Contención de erosión</option><option>AC03 – Producción de plantas nativas</option><option>AC04 – Colecta de germoplasma</option><option>AC05 – Rescate y reintroducción de fauna</option><option>AC06 – Mejoramiento de condiciones físicas, químicas y biológicas</option><option>AC07 – Exclusiones para desarrollo de vegetación natural</option><option>AC08 – Trabajo con comunidades locales</option><option>AC09 – Control de especies invasoras</option><option>AC10 – Recuperación de ecosistemas acuáticos</option><option>AC11 – Monitoreo de la respuesta ecológica</option><option>AC12 – Educación ambiental</option><option>AC13 – Otras actividades registrables</option><option>AC14 – Descripción del ecosistema de referencia</option><option>AC15 – Plantación o siembra de especies nativas</option></select></div>
                   <div class="field"><label>Superficie de aplicación (ha) <span class="req">*</span></label><input id="actHa" type="number" value="8.5" step="0.1" min="0"></div>
                   <div class="field"><label>Fecha de inicio <span class="opt">opcional</span></label><input id="actIni" type="date" value="2026-11-01"></div>
                   <div class="field"><label>Fecha de término <span class="opt">opcional</span></label><input id="actFin" type="date"></div>
@@ -949,7 +952,7 @@ td select{padding:3px 6px;font-size:14.6px}
             <div class="summary">
               <div class="metric"><strong>92%</strong><span>Completitud</span></div>
               <div class="metric"><strong id="urN5">1</strong><span>UR</span></div>
-              <div class="metric"><strong data-count="actT">3</strong><span>Actividades</span></div>
+              <div class="metric"><strong data-count="actT">4</strong><span>Actividades</span></div>
               <div class="metric"><strong data-count="evT">3</strong><span>Eventos</span></div>
             </div>
             <div class="info" style="border-left-color:#f0ad4e">Al enviar, declaro que la información es veraz. Queda como <b>autodeclarada</b> hasta que la revisión la acepte; entonces se publica como <b>validada técnicamente</b>. La revisión no incluye verificación en terreno.</div>
@@ -1257,10 +1260,12 @@ const GLO=[
 ['Línea base','Mediciones que describen el estado inicial de la UR, antes o al comienzo de la intervención. Es obligatoria para publicar. Es distinta de la referencia y del estado objetivo.',1],
 ['Meta 2','Compromiso del Marco Mundial de Biodiversidad: que al 2030 al menos el 30 % de los ecosistemas degradados esté en restauración efectiva.',1],
 ['Monitoreo vigente','La UR tiene mediciones dentro del plazo establecido. El plazo está por acordar con el MMA.',1],
+['Naturaleza jurídica','Origen legal o programático de la intervención: voluntaria, compensación asociada a una RCA, reparación por daño ambiental, programa público, instrumento sectorial u otra.',1],
 ['Nivel de validación','Respaldo de un dato. Parte como autodeclarado; pasa a validado técnicamente cuando la revisión lo acepta, y a verificado en terreno si un organismo competente lo constata en el sitio. Lo asigna el sistema.',1],
 ['Objeto de restauración','Aquello que se busca recuperar, como especies, ecosistemas, suelos o cuencas.',1],
 ['Pertinencia cultural','Adecuación de la intervención a las prácticas, valores y formas de organización de las comunidades del territorio.',0],
 ['PNRP','Plan Nacional de Restauración de Paisajes 2021-2030. Busca incorporar 1.000.000 de hectáreas al proceso de restauración.',1],
+['RCA','Resolución de Calificación Ambiental: acto que aprueba o rechaza un proyecto sometido a evaluación ambiental y fija sus condiciones.',1],
 ['Recuperación','Estabilización y mejora de sitios severamente degradados, incluidos los afectados por procesos extractivos.',1],
 ['Rehabilitación','Recuperación de funciones y servicios del ecosistema sin restablecer por completo su composición original.',1],
 ['Restauración activa','Intervención directa para favorecer la recuperación, como plantación, siembra o reintroducción de especies.',1],
