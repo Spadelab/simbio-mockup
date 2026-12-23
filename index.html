@@ -293,9 +293,9 @@ td select{padding:3px 6px;font-size:14.6px}
             <div class="info"><b>¿Qué registra esta ficha?</b> Una <b>Iniciativa</b> de restauración (proyecto, programa o intervención) que se desagrega en una o más <b>Unidades de Restauración (UR)</b>, polígonos homogéneos donde ocurre la intervención. Cada UR se caracteriza en cuatro dimensiones y recibe <b>eventos de monitoreo</b> con su seguimiento en el tiempo. Nada se publica sin validación institucional.</div>
             <ol class="howto">
               <li><div><b>Elija el nivel de la ficha</b><small>Más abajo. El <b>Nivel 1</b> es el registro básico obligatorio; el <b>Nivel 2</b> agrega profundización facultativa. Puede empezar en Nivel 1 y completar el Nivel 2 después.</small></div></li>
-              <li><div><b>Identifique la iniciativa</b><small>Nombre, responsable y organización, mandante y ejecutor con su tipo de entidad, período, estado de avance, familia de prácticas y alcance (si es parte de un programa, indique cuál).</small></div></li>
+              <li><div><b>Identifique la iniciativa</b><small>Nombre, responsable y organización, mandante y ejecutor con su tipo de entidad, período, estado de avance, familia de prácticas, alcance (si es parte de un programa, indique cuál), beneficiarios, financiamiento e inversión.</small></div></li>
               <li><div><b>Delimite las Unidades de Restauración</b><small>Dibuje el polígono en el mapa o importe un archivo (GeoJSON, KML o Shapefile .zip). La superficie, región, comuna, cuenca, ecosistema y cruces territoriales se calculan automáticamente (⚙). Si cambia el ecosistema, la causa de degradación, la estrategia o el año de inicio, cree otra UR.</small></div></li>
-              <li><div><b>Caracterice cada UR en cuatro dimensiones</b><small>1 Estrategia de intervención (ecosistema de referencia, familia de prácticas, estrategia, objeto, año) · 2 Socio-ecológico y gobernanza (solo en Nivel 1+2) · 3 Diagnóstico de la degradación · 4 Actividades con superficie de aplicación.</small></div></li>
+              <li><div><b>Caracterice cada UR en cuatro dimensiones</b><small>1 Estrategia de intervención (ecosistema de referencia, familia de prácticas, estrategia, objeto, año) · 2 Socio-ecológico y gobernanza · 3 Diagnóstico de la degradación · 4 Actividades con superficie de aplicación.</small></div></li>
               <li><div><b>Registre eventos de monitoreo y revise el seguimiento</b><small>Cada medición es un evento: UR + fecha + indicador + valor + unidad + método + fuente. Los indicadores agregados (regional, nacional, FERM) se calculan a partir de los eventos registrados. Puede agregar eventos durante toda la vida de la UR.</small></div></li>
               <li><div><b>Revise y envíe a validación</b><small>Guarde borradores cuando quiera. Al enviar, un editor temático y luego un administrador revisan la ficha antes de publicarla en SIMBIO.</small></div></li>
             </ol>
@@ -309,13 +309,13 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="lvcard on" id="lvc1" role="button" tabindex="0" onclick="setLevel(1)" onkeydown="if(event.key==='Enter'||event.key===' ')setLevel(1)">
                 <h4>Nivel 1 · Básico (obligatorio)</h4>
                 <p>Registro rápido con la información indispensable para publicar y reportar al PNRP, Marco Global y FERM.</p>
-                <ul><li>Identificación, contacto y tipo de entidad</li><li>Polígono de la UR y campos derivados por geoproceso</li><li>Familia de prácticas, ecosistema de referencia, estrategia, objeto y año</li><li>Causa de degradación y actividades con superficie</li><li>Eventos de monitoreo</li></ul>
+                <ul><li>Identificación, contacto y tipo de entidad</li><li>Beneficiarios, fuente de financiamiento e inversión total</li><li>Polígono de la UR y campos derivados por geoproceso</li><li>Familia de prácticas, ecosistema de referencia, estado objetivo, estrategia, objeto y año</li><li>Dimensión socio-ecológica y de gobernanza</li><li>Causa de degradación y actividades con superficie</li><li>Eventos de monitoreo</li></ul>
                 <div class="pick" id="lvp1">✓ Seleccionado</div>
               </div>
               <div class="lvcard" id="lvc2" role="button" tabindex="0" onclick="setLevel(2)" onkeydown="if(event.key==='Enter'||event.key===' ')setLevel(2)">
                 <h4>Nivel 1 + Nivel 2 · Profundización (facultativo)</h4>
                 <p>Agrega profundidad técnica y socio-ecológica. Recomendado para iniciativas con equipo técnico o financiamiento formal.</p>
-                <ul><li>Beneficiarios, tenencia, inversión, viabilidad</li><li>Estado objetivo y atributos opcionales del modelo SER</li><li>Dimensión socio-ecológica y de gobernanza completa</li><li>Potencial de regeneración</li></ul>
+                <ul><li>Tenencia, inversión por partida, equipo y viabilidad</li><li>Atributos opcionales del modelo SER</li><li>Detalle descriptivo de la dimensión socio-ecológica y de gobernanza</li><li>Potencial de regeneración</li></ul>
                 <div class="pick" id="lvp2">Seleccionar</div>
               </div>
             </div>
@@ -367,22 +367,28 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="field full" id="njBox" style="display:none"><label>Otra naturaleza jurídica, ¿cuál? <span class="req">*</span></label><input placeholder="Especificar"></div>
               <div class="field full"><label>Enfoque de la iniciativa · familia de prácticas <span class="req">*</span></label><div class="checkgrid" id="famGrid"></div><div class="help">Seleccione una o más; pase el cursor para ver ejemplos. Tipología tentativa tomada del proyecto GEF Restauración de Paisajes (PRODOC, Tabla 7), por confirmar con la contraparte.</div></div>
               <div class="field full"><label>Énfasis transversal <span class="opt">opcional</span></label><div class="checkgrid"><label class="check"><input type="checkbox"> Soluciones basadas en la Naturaleza (SbN)</label><label class="check"><input type="checkbox" checked> Biodiversidad</label><label class="check"><input type="checkbox"> Servicios ecosistémicos</label></div></div>
-              <div class="field n2"><label>Beneficiarios <span class="opt">opcional</span></label><textarea style="min-height:65px">Comunidades locales, organizaciones territoriales y propietarios del área de intervención.</textarea></div>
+              <div class="field full"><label>Beneficiarios <span class="req">*</span></label><textarea style="min-height:65px">Comunidades locales, organizaciones territoriales y propietarios del área de intervención.</textarea></div>
               <div class="field n2"><label>Tenencia / propiedad · regularización de predios <span class="opt">opcional</span></label><textarea style="min-height:65px">Mixta: terrenos municipales y predios privados con acuerdos de intervención.</textarea></div>
               
 
             </div>
           </div>
         </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Financiamiento e inversión</h2><p>Alimenta la meta 4 del Plan Nacional de Restauración de Paisajes.</p></div></div>
+          <div class="card-body"><div class="grid">
+            <div class="field"><label>Fuente de financiamiento <span class="req">*</span></label><select><option>Pública</option><option>Privada</option><option>Cooperación internacional</option><option>Compensación ambiental</option><option selected>Mixta</option><option>Otra</option></select></div>
+            <div class="field"><label>Inversión estimada total (CLP) <span class="req">*</span></label><input type="number" min="0" step="1" value="85000000"><div class="help">Monto total estimado de la iniciativa, en pesos chilenos. El detalle por partida es opcional (Nivel 2).</div></div>
+          </div></div>
+        </div>
         <div class="card n2">
           <div class="card-head"><div><h2>Gestión, costos y viabilidad</h2><p>Profundización de la iniciativa.</p></div><span class="badge yellow">Nivel 2 · facultativo</span></div>
           <div class="card-body"><div class="grid">
-            <div class="field"><label>Financiamiento</label><input value="Fondo de restauración / recursos propios"></div>
-            <div class="field"><label>Fuente de financiamiento</label><select><option>Pública</option><option>Privada</option><option>Cooperación internacional</option><option>Compensación ambiental</option><option selected>Mixta</option><option>Otra</option></select></div>
+            <div class="field"><label>Detalle del financiamiento</label><input value="Fondo de restauración / recursos propios"></div>
             <div class="field"><label>Vinculación con Plan de Restauración</label><select id="plan" onchange="planToggle()"><option selected>Plan Nacional de Restauración de Paisajes 2021-2030</option><option>Plan regional de restauración</option><option>Otro instrumento</option><option>Ninguno</option></select><div class="help">Indique si la iniciativa contribuye a metas de un plan o instrumento de restauración vigente.</div></div>
             <div class="field" id="planBox" style="display:none"><label>¿Cuál? <span class="req">*</span></label><input placeholder="Nombre del plan o instrumento"></div>
             <div class="field full"><div class="subsection-title" style="margin-top:0">Inversión y requerimientos</div></div>
-            <div class="field"><label>Inversión estimada por partida</label><textarea style="min-height:65px">Total estimado: $ 85.000.000 CLP (detalle por partida)</textarea></div>
+            <div class="field"><label>Inversión por partida</label><textarea style="min-height:65px" placeholder="Detalle de la inversión total por partida"></textarea></div>
             <div class="field"><label>Equipo humano mínimo</label><textarea style="min-height:65px"></textarea></div>
             <div class="field"><label>Equipamiento</label><input></div>
             <div class="field"><label>Capacitación previa</label><input></div>
@@ -488,14 +494,14 @@ td select{padding:3px 6px;font-size:14.6px}
           <div class="card-head">
             <div>
               <h2>3. Caracterización de la Unidad de Restauración</h2>
-              <p>Complete la información de la UR según las cuatro dimensiones del modelo conceptual (la Dimensión 2 solo se muestra en Nivel 1+2).</p>
+              <p>Complete la información de la UR según las cuatro dimensiones del modelo conceptual (el Nivel 2 agrega campos descriptivos en las dimensiones 1, 2 y 3).</p>
             </div>
             <span class="badge" data-ha="badge">UR-001 · 42,6 ha</span>
           </div>
 
           <div class="dimtabs">
             <button class="tab active" data-tab="d1">1 · Estrategia de intervención</button>
-            <button class="tab n2" data-tab="d2">2 · Socio-ecológico y gobernanza</button>
+            <button class="tab" data-tab="d2">2 · Socio-ecológico y gobernanza</button>
             <button class="tab" data-tab="d3">3 · Diagnóstico</button>
             <button class="tab" data-tab="d4">4 · Actividades</button>
           </div>
@@ -527,7 +533,7 @@ td select{padding:3px 6px;font-size:14.6px}
                   </div>
                   <div class="field full"><label>Tipo de referencia <span class="req">*</span></label><select><option selected>Ecosistema nativo de referencia</option><option>Ecosistema nativo modificado, compatible con el uso actual</option><option>Sistema productivo sustentable (agroecosistema, silvopastoril, otro)</option><option>Ecosistema novedoso o híbrido</option><option>Otra condición de referencia</option></select><div class="help">Si no es posible ni deseable volver a un ecosistema nativo porque el sitio tiene otro uso, indique la condición que se toma como referencia.</div></div>
                   <div class="field full"><label>Ecosistema o condición de referencia <span class="req">*</span></label><textarea style="min-height:60px" placeholder="Ecosistema nativo que sirve de modelo para la restauración.">Bosque esclerófilo costero maduro con dosel de peumo y boldo, sotobosque de quilo y helechos, sin presencia de especies exóticas invasoras.</textarea><div class="help">Ecosistema o condición que sirve de modelo para la intervención (atributos SER: especies, estructura, condiciones físicas, funciones, intercambios, amenazas).</div></div>
-                  <div class="field full n2"><label>Estado objetivo <span class="opt">opcional</span></label><textarea style="min-height:60px" placeholder="Condición esperada al término de la iniciativa."></textarea><div class="help">Condición que la iniciativa espera alcanzar en su horizonte de ejecución. Puede ser un estado intermedio respecto del ecosistema de referencia.</div></div>
+                  <div class="field full"><label>Estado objetivo <span class="req">*</span></label><textarea style="min-height:60px" placeholder="Condición esperada al término de la iniciativa.">Bosque esclerófilo en recuperación, con dosel nativo continuo y regeneración natural establecida, sin presencia dominante de especies invasoras.</textarea><div class="help">Condición que la iniciativa espera alcanzar en su horizonte de ejecución. Puede ser un estado intermedio respecto del ecosistema de referencia.</div></div>
                   <div class="field full"><div class="subsection-title" style="margin-top:6px">Atributos del ecosistema de referencia (estándar SER)</div></div>
                   <div class="field">
                     <label>Fuente del modelo de referencia <span class="req">*</span></label>
@@ -636,7 +642,7 @@ td select{padding:3px 6px;font-size:14.6px}
               <div class="dimension-banner">
                 <span class="dimension-number">2</span>
                 <div>
-                  <strong>Enfoque socio-ecológico y de gobernanza <span class="badge yellow" style="margin-left:8px">Nivel 2 · facultativo</span></strong>
+                  <strong>Enfoque socio-ecológico y de gobernanza</strong>
                   <small>Caracterizar la dimensión social, cultural y de gobernanza de la restauración.</small>
                 </div>
               </div>
@@ -646,7 +652,7 @@ td select{padding:3px 6px;font-size:14.6px}
                 <p class="category-description">Registrar la escala de participación y el mapeo estructurado de actores.</p>
 
                 <div class="field">
-                  <label>Escala de participación</label>
+                  <label>Escala de participación <span class="req">*</span></label>
                   <div class="choice-row">
                     <button class="choice selected">Informativa</button>
                     <button class="choice">Consultiva</button>
@@ -657,7 +663,7 @@ td select{padding:3px 6px;font-size:14.6px}
 
                 
 
-                <div class="subsection-title">Mapeo estructurado de actores</div>
+                <div class="subsection-title">Mapeo estructurado de actores <span class="req">*</span></div><div class="help" style="margin:-4px 0 8px">Registre al menos un actor.</div>
                 <table>
                   <thead>
                     <tr><th>Actor / organización</th><th>Tipo de actor</th><th>Rol</th><th>Interés</th><th>Influencia</th><th>Participación</th><th></th></tr>
@@ -692,19 +698,19 @@ td select{padding:3px 6px;font-size:14.6px}
                 
                 <div class="grid" style="margin-top:12px">
                   <div class="field">
-                    <label>Participación equitativa de género</label>
+                    <label>Participación equitativa de género <span class="req">*</span></label>
                     <select><option>Considerada</option><option>No considerada</option><option>No aplica</option></select><div class="help">Se consideró paridad o participación equilibrada de mujeres y hombres en el diseño e implementación.</div>
                   </div>
-                  <div class="field">
-                    <label>Indicadores de género</label>
+                  <div class="field n2">
+                    <label>Indicadores de género <span class="opt">opcional</span></label>
                     <input placeholder="Indicador(es) definidos para la iniciativa">
                   </div>
-                  <div class="field">
-                    <label>Cadenas de valor lideradas por mujeres</label>
+                  <div class="field n2">
+                    <label>Cadenas de valor lideradas por mujeres <span class="opt">opcional</span></label>
                     <textarea style="min-height:65px" placeholder="Describir, cuando corresponda."></textarea>
                   </div>
-                  <div class="field">
-                    <label>Incentivos diferenciados por género</label>
+                  <div class="field n2">
+                    <label>Incentivos diferenciados por género <span class="opt">opcional</span></label>
                     <textarea style="min-height:65px" placeholder="Describir mecanismos o incentivos diferenciados."></textarea><div class="help">Mecanismos o incentivos específicos para promover la participación de mujeres u otros grupos subrepresentados.</div>
                   </div>
                 </div>
@@ -715,7 +721,7 @@ td select{padding:3px 6px;font-size:14.6px}
                 <p class="category-description">Registrar cómo los conocimientos, prácticas, valores y sitios de importancia cultural participan en el diseño y gestión de la restauración.</p>
                 <div class="grid">
                   <div class="field">
-                    <label>Tipo de consentimiento</label>
+                    <label>Tipo de consentimiento <span class="req">*</span></label>
                     <select>
                       <option>Libre, previo e informado</option>
                       <option>Otro mecanismo de consentimiento</option>
@@ -723,12 +729,12 @@ td select{padding:3px 6px;font-size:14.6px}
                     </select>
                   </div>
                   
-                  <div class="field full">
-                    <label>Conocimiento indígena y local</label>
+                  <div class="field full n2">
+                    <label>Conocimiento indígena y local <span class="opt">opcional</span></label>
                     <textarea style="min-height:80px" placeholder="Registrar conocimientos, prácticas, usos, saberes y actores locales o indígenas relevantes para la restauración."></textarea>
                   </div>
-                  <div class="field full">
-                    <label>Sitios de valor espiritual / cultural</label>
+                  <div class="field full n2">
+                    <label>Sitios de valor espiritual / cultural <span class="opt">opcional</span></label>
                     <textarea style="min-height:75px" placeholder="Identificar y describir sitios de valor espiritual o cultural vinculados al área de intervención."></textarea>
                   </div>
                 </div>
@@ -741,19 +747,19 @@ td select{padding:3px 6px;font-size:14.6px}
                   
                   
                   <div class="field">
-                    <label>Comité Técnico Regional / Local</label>
+                    <label>Comité Técnico Regional / Local <span class="req">*</span></label>
                     <select><option>Existe</option><option>No existe</option><option>En formación</option><option>No aplica</option></select>
                   </div>
                   <div class="field">
-                    <label>Coordinación multinivel</label>
+                    <label>Coordinación multinivel <span class="req">*</span></label>
                     <select><option>Sí</option><option>No</option><option>No aplica</option></select>
                   </div>
-                  <div class="field full">
-                    <label>Estructuras de gobernanza</label>
+                  <div class="field full n2">
+                    <label>Estructuras de gobernanza <span class="opt">opcional</span></label>
                     <textarea style="min-height:70px" placeholder="Describir instituciones, organizaciones, comités y niveles que participan en la gobernanza de la iniciativa."></textarea>
                   </div>
-                  <div class="field full">
-                    <label>Mecanismos de resolución de conflictos</label>
+                  <div class="field full n2">
+                    <label>Mecanismos de resolución de conflictos <span class="opt">opcional</span></label>
                     <textarea style="min-height:70px" placeholder="Describir mecanismos, protocolos o instancias para prevenir y resolver conflictos."></textarea>
                   </div>
                 </div>
@@ -764,7 +770,7 @@ td select{padding:3px 6px;font-size:14.6px}
                 <p class="category-description">Caracterizar amenazas socio-naturales y capacidades de adaptación.</p>
                 <div class="grid">
                   <div class="field full">
-                    <label>Amenazas socio-naturales</label>
+                    <label>Amenazas socio-naturales <span class="req">*</span></label>
                     <div class="help" style="margin:0 0 7px">Amenazas futuras que pueden afectar la recuperación (riesgo). Las causas de degradación actuales se registran en la pestaña 3 · Diagnóstico.</div>
                     <div class="checkgrid">
                       <label class="check"><input type="checkbox" checked> Incendios</label>
@@ -773,10 +779,11 @@ td select{padding:3px 6px;font-size:14.6px}
                       <label class="check"><input type="checkbox"> Remociones en masa</label>
                       <label class="check"><input type="checkbox"> Erosión</label>
                       <label class="check"><input type="checkbox"> Otras</label>
+                      <label class="check"><input type="checkbox"> Ninguna identificada</label>
                     </div>
                   </div>
-                  <div class="field full">
-                    <label>Capacidad adaptativa</label>
+                  <div class="field full n2">
+                    <label>Capacidad adaptativa <span class="opt">opcional</span></label>
                     <textarea style="min-height:90px" placeholder="Capacidades institucionales, comunitarias, técnicas y económicas disponibles para responder a cambios o perturbaciones."></textarea>
                   </div>
                   
@@ -964,7 +971,7 @@ td select{padding:3px 6px;font-size:14.6px}
             <div class="review">✓ Coherencia temporal: fechas de término y de medición consistentes con el inicio.</div>
             <div class="review">✓ Sin solape con UR de otros titulares (verificación simulada).</div>
             <div class="review">✓ Campos de Nivel 1 completos; Nivel 2 facultativo.</div>
-            <div class="review warn">! Campos opcionales pendientes (Nivel 2): estado objetivo, condiciones físicas, equipo humano mínimo.</div>
+            <div class="review warn">! Campos opcionales pendientes (Nivel 2): condiciones físicas, equipo humano mínimo.</div>
             <div class="subsection-title">Verificación final de la ubicación</div>
             <div class="help" style="margin-bottom:8px">Segunda revisión del componente territorial: confirme que cada polígono quedó en el sitio correcto (descarta errores de digitalización o de carga).</div>
             <div class="mapbox" style="height:280px"><div id="map2" style="height:100%"></div></div>
@@ -1248,14 +1255,14 @@ const GLO=[
 ['Cruce territorial (⚙)','Dato que el sistema calcula al superponer el polígono con capas oficiales, como comuna, cuenca o ecosistema.',1],
 ['Ecosistema o condición de referencia','Modelo que orienta la restauración. Puede ser un ecosistema nativo, uno modificado compatible con el uso actual o un sistema productivo sustentable.',1],
 ['Escala de intervención','Extensión de la iniciativa: puntual (predio o sitio) o gran escala (paisaje, cuenca o territorio).',1],
-['Estado objetivo','Condición que la iniciativa espera alcanzar dentro de su plazo. Puede ser un paso intermedio hacia la referencia.',0],
+['Estado objetivo','Condición que la iniciativa espera alcanzar dentro de su plazo. Puede ser un paso intermedio hacia la referencia.',1],
 ['Evento de monitoreo','Medición con fecha asociada a una UR: indicador, valor, unidad, método y fuente.',1],
 ['Familia de prácticas','Grupo de prácticas al que pertenece la iniciativa: producción agrícola, ganadería, manejo de bosque nativo o continuo restaurativo.',1],
 ['Fase: en preparación','La intervención está en diseño o planificación y aún no comienza en terreno. No suma a la superficie bajo restauración.',1],
 ['Fase: en progreso','Hay actividades de restauración en curso. Suma a la superficie bajo restauración.',1],
 ['Fase: monitoreo posterior a la finalización','Las actividades terminaron y el área sigue siendo monitoreada. Suma mientras el monitoreo esté vigente.',1],
 ['FERM','Plataforma de la FAO que reúne iniciativas y áreas bajo restauración de todo el mundo.',1],
-['Gobernanza','Forma en que instituciones, comunidades y otros actores toman decisiones y se coordinan.',0],
+['Gobernanza','Forma en que instituciones, comunidades y otros actores toman decisiones y se coordinan.',1],
 ['Iniciativa de restauración','Proyecto, programa o intervención que agrupa una o más Unidades de Restauración.',1],
 ['Línea base','Mediciones que describen el estado inicial de la UR, antes o al comienzo de la intervención. Es obligatoria para publicar. Es distinta de la referencia y del estado objetivo.',1],
 ['Meta 2','Compromiso del Marco Mundial de Biodiversidad: que al 2030 al menos el 30 % de los ecosistemas degradados esté en restauración efectiva.',1],
@@ -1263,7 +1270,7 @@ const GLO=[
 ['Naturaleza jurídica','Origen legal o programático de la intervención: voluntaria, compensación asociada a una RCA, reparación por daño ambiental, programa público, instrumento sectorial u otra.',1],
 ['Nivel de validación','Respaldo de un dato. Parte como autodeclarado; pasa a validado técnicamente cuando la revisión lo acepta, y a verificado en terreno si un organismo competente lo constata en el sitio. Lo asigna el sistema.',1],
 ['Objeto de restauración','Aquello que se busca recuperar, como especies, ecosistemas, suelos o cuencas.',1],
-['Pertinencia cultural','Adecuación de la intervención a las prácticas, valores y formas de organización de las comunidades del territorio.',0],
+['Pertinencia cultural','Adecuación de la intervención a las prácticas, valores y formas de organización de las comunidades del territorio.',1],
 ['PNRP','Plan Nacional de Restauración de Paisajes 2021-2030. Busca incorporar 1.000.000 de hectáreas al proceso de restauración.',1],
 ['RCA','Resolución de Calificación Ambiental: acto que aprueba o rechaza un proyecto sometido a evaluación ambiental y fija sus condiciones.',1],
 ['Recuperación','Estabilización y mejora de sitios severamente degradados, incluidos los afectados por procesos extractivos.',1],
