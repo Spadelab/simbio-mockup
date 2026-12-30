@@ -617,6 +617,11 @@ td select{padding:3px 6px;font-size:14.6px}
                   <button class="choice">Sistemas productivos</button>
                   <button class="choice">Otro</button>
                 </div>
+                <div class="field" id="objBox" style="margin-top:14px">
+                  <label for="objTxt"><span id="objLbl"></span> <span class="req">*</span></label>
+                  <textarea id="objTxt" style="min-height:60px" oninput="objVals[objSel()]=this.value"></textarea>
+                  <div class="help" id="objHelp"></div>
+                </div>
                 <div id="svcBlock" style="display:none;margin-top:12px">
                   <div class="help" style="margin:0 0 4px">Listado tentativo basado en CICES — se reemplazará por la lista entregada por la contraparte. Se presenta un listado resumido por categoría; la versión definitiva permitirá selección agregada o desagregada.</div>
                   <div class="subsection-title">Aprovisionamiento</div>
@@ -1084,10 +1089,25 @@ function setLevel(n){
 document.querySelectorAll('.choice-row').forEach(row=>row.addEventListener('click',e=>{
   const b=e.target.closest('.choice');if(!b)return;
   row.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
-  if(row.id==='objRow')document.getElementById('svcBlock').style.display=b.textContent.trim()==='Servicios ecosistémicos'?'block':'none';
+  if(row.id==='objRow')objSync();
 }));
+/* ---- Objeto de restauración: cada opción pide escribir cuál es (Servicios ecosistémicos usa su listado). Lo escrito se conserva al cambiar de opción ---- */
+const OBJ={
+  'Especies':['¿Qué especies se busca restaurar?','Ej.: queule (Gomortega keule), pitao (Pitavia punctata)','Escriba una o más especies, separadas por coma.'],
+  'Ecosistemas':['¿Qué ecosistemas se busca restaurar?','Ej.: Bosque esclerófilo costero','Se propone el ecosistema confirmado en la UR (paso 2). Puede editarlo o agregar otros.'],
+  'Biodiversidad':['¿Qué componentes de la biodiversidad se busca restaurar?','Ej.: comunidad de aves del bosque nativo, diversidad del sotobosque',''],
+  'Hábitats':['¿Qué hábitats se busca restaurar?','Ej.: sitios de nidificación, refugio de anfibios en quebradas',''],
+  'Paisaje / mosaico territorial':['¿Qué paisaje o mosaico territorial se busca restaurar?','Ej.: mosaico de bosque nativo, plantaciones y uso agrícola',''],
+  'Cuencas y recursos hídricos':['¿Qué cuencas o recursos hídricos se busca restaurar?','Ej.: ribera del estero Nonguén',''],
+  'Suelos':['¿Qué suelos se busca restaurar?','Ej.: suelos de ladera con erosión severa',''],
+  'Sistemas productivos':['¿Qué sistemas productivos se busca restaurar?','Ej.: praderas ganaderas degradadas, huertos familiares',''],
+  'Otro':['¿Cuál es el objeto de restauración?','Describa el objeto de restauración','']},objVals={Ecosistemas:urEco.value};
+function objSel(){return objRow.querySelector('.selected').textContent.trim()}
+function objSync(){const k=objSel(),o=OBJ[k];svcBlock.style.display=o?'none':'block';objBox.style.display=o?'':'none';if(!o)return;
+  objLbl.textContent=o[0];objTxt.placeholder=o[1];objHelp.textContent=o[2];objTxt.value=objVals[k]||''}
+objSync();
 function otroToggle(){otroBox.style.display=(tipoM.value==='Otro'||tipoE.value==='Otro')?'block':'none'}
-function ecoSync(){const o=urEco.selectedOptions[0];document.querySelectorAll('[data-eco]').forEach(e=>e.value=o.textContent);document.querySelectorAll('[data-ecotipo]').forEach(e=>{if(e.tagName==='INPUT')e.value=o.dataset.tipo;else e.textContent=o.dataset.tipo})}
+function ecoSync(){const o=urEco.selectedOptions[0],prev=document.querySelector('[data-eco]').value;if(!objVals.Ecosistemas||objVals.Ecosistemas===prev){objVals.Ecosistemas=o.textContent;objSync()}document.querySelectorAll('[data-eco]').forEach(e=>e.value=o.textContent);document.querySelectorAll('[data-ecotipo]').forEach(e=>{if(e.tagName==='INPUT')e.value=o.dataset.tipo;else e.textContent=o.dataset.tipo})}
 function yearSync(){document.querySelectorAll('[data-uryear]').forEach(e=>{if(e.tagName==='INPUT')e.value=urYear.value;else e.textContent=urYear.value});validate()}
 function alcToggle(){document.getElementById('progBox').style.display=document.getElementById('alc').value==='Parte de un programa'?'block':'none'}
 function planToggle(){const v=document.getElementById('plan').value;document.getElementById('planBox').style.display=(v==='Plan regional de restauración'||v==='Otro instrumento')?'block':'none'}
